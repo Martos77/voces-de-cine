@@ -43,6 +43,7 @@ app.use('/api/tmdb', rutasTmdb);
 app.use('/api/auth', rutasAuth);
 app.use('/api/usuario', rutasUsuario);
 app.use('/api/conexiones', require('./routes/conexiones'));
+app.use('/api/match', require('./routes/match'));
 
 // Cualquier otra dirección de la API que no exista → error 404
 app.use('/api', (req, res) => {

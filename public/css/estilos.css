@@ -17,7 +17,9 @@
    11. Fichas de personas (actor de doblaje y actor original)
    12. Usuarios: sesión, acceso, acciones y perfil
    13. Conexiones (el grafo)
-   14. Preferencias de accesibilidad
+   14. Match (las cartas)
+   15. Acabado visual (cristal, brillos y movimiento)
+   16. Preferencias de accesibilidad
 
    Cada sección incluye al final sus propios ajustes para el móvil
    (@media (max-width: 720px)).
@@ -2687,7 +2689,1122 @@ a.tarjeta-reparto:hover .tarjeta-reparto__foto {
 }
 
 /* ---------------------------------------------------------------------
-   14. PREFERENCIAS DE ACCESIBILIDAD
+   14. MATCH: cartas para descubrir películas (match.html)
+   --------------------------------------------------------------------- */
+
+.match {
+  position: relative;
+  padding-bottom: 3rem;
+}
+
+/* Lo que lleva "hidden" no se ve aunque su clase diga display: flex
+   (la portada, la ronda y el final se van turnando) */
+.match [hidden] {
+  display: none !important;
+}
+
+/* Botón más grande y redondeado, para las acciones principales */
+.boton--grande {
+  min-height: 52px;
+  padding: 0.75rem 1.75rem;
+  border-radius: 999px;
+  font-size: 1rem;
+}
+
+/* --- Fondo: el póster de la carta actual, muy desenfocado y oscuro.
+   Toda la pantalla toma los colores de la película que se está viendo. */
+.match-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  filter: blur(70px) saturate(1.5) brightness(0.5);
+  opacity: 0.6;
+  transform: scale(1.2);       /* el desenfoque no deja bordes claros */
+  transition: background-image 0.5s;
+  pointer-events: none;
+}
+
+/* Degradado encima del fondo: se funde con el color de la página abajo */
+.match-fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(9, 9, 17, 0.2), var(--fondo) 85%);
+}
+
+/* --- Portada --- */
+.match-portada,
+.match-listo {
+  max-width: 680px;
+  margin: 0 auto;
+  padding-top: 1rem;
+  text-align: center;
+}
+
+/* Abanico: tres pósters abiertos como cartas en la mano */
+.match-abanico {
+  position: relative;
+  height: 180px;
+  margin-bottom: 1rem;
+}
+
+.match-abanico .poster {
+  position: absolute;
+  left: calc(50% - 55px);
+  top: 10px;
+  width: 110px;
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  transform-origin: 50% 120%;
+  animation: match-abre 0.7s ease-out both;
+}
+
+.match-abanico .poster:nth-child(1) { --giro: -16deg; }
+.match-abanico .poster:nth-child(2) { --giro: 0deg; z-index: 1; top: 0; }
+.match-abanico .poster:nth-child(3) { --giro: 16deg; }
+
+.match-abanico .poster {
+  transform: rotate(var(--giro));
+}
+
+@keyframes match-abre {
+  from { transform: rotate(0deg); opacity: 0; }
+  to   { transform: rotate(var(--giro)); opacity: 1; }
+}
+
+/* Corazón encima del abanico */
+.match-abanico__corazon {
+  position: absolute;
+  left: calc(50% + 30px);
+  top: 120px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--violeta), var(--personaje));
+  box-shadow: 0 6px 20px rgba(244, 114, 182, 0.45);
+  color: #fff;
+  font-size: 1.5rem;
+  animation: match-latido 1.6s ease-in-out infinite;
+}
+
+.match-portada__titulo {
+  margin: 0;
+  background: linear-gradient(90deg, var(--violeta-claro), var(--personaje));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(2.5rem, 7vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.match-portada__texto {
+  max-width: 560px;
+  margin: 0.75rem auto 1.75rem;
+  color: var(--texto-claro);
+  font-size: 1.0625rem;
+}
+
+/* Cómo funciona: los tres botones explicados */
+.match-como {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.match-como li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 1rem 0.5rem;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  background: rgba(21, 20, 31, 0.7);
+  font-size: 0.875rem;
+}
+
+.match-como li span:last-child {
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.match-como__icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 0.35rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.match-como__icono--izquierda { color: var(--error); }
+.match-como__icono--arriba    { color: var(--exito); }
+.match-como__icono--derecha   {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--violeta), var(--personaje));
+  color: #fff;
+}
+
+/* Los dos modos: tarjetas que se pueden elegir (con un radio dentro) */
+.match-modos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  border: 0;
+}
+
+.match-modo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio-grande);
+  background: rgba(21, 20, 31, 0.7);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+
+.match-modo:hover {
+  border-color: var(--violeta-claro);
+}
+
+/* El modo elegido: borde, fondo y brillo violeta */
+.match-modo:has(input:checked) {
+  border-color: var(--violeta);
+  background: var(--violeta-fondo);
+  box-shadow: 0 0 0 1px var(--violeta), 0 8px 24px rgba(165, 107, 238, 0.2);
+}
+
+.match-modo input {
+  align-self: flex-start;
+  accent-color: var(--violeta);
+  margin: 0 0 0.25rem;
+}
+
+.match-modo__titulo {
+  font-weight: 700;
+}
+
+.match-modo__texto {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+/* --- La ronda: título y progreso --- */
+.match-ronda {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding-top: 0.5rem;
+}
+
+.match-ronda__cabecera {
+  width: 100%;
+  max-width: 360px;
+  text-align: center;
+}
+
+.match-ronda__titulo {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+.match-progreso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.match-progreso__barra {
+  display: block;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.match-progreso__barra span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--violeta), var(--personaje));
+  box-shadow: 0 0 12px rgba(244, 114, 182, 0.6);
+  transition: width 0.4s ease-out;
+}
+
+/* --- El mazo: la carta actual encima y la siguiente detrás ---
+   La carta mide 2:3 (como un póster) y nunca más del 58 % del alto de
+   la pantalla, para que los botones se vean sin bajar. */
+.mazo {
+  position: relative;
+  width: min(360px, 100%, 58vh * 2 / 3);
+  aspect-ratio: 2 / 3;
+}
+
+.mazo__actual,
+.mazo__detras {
+  position: absolute;
+  inset: 0;
+}
+
+/* La de detrás, un poco más pequeña, más baja y apagada */
+.mazo__detras {
+  transform: translateY(16px) scale(0.93);
+  opacity: 0.45;
+  filter: blur(1px);
+  pointer-events: none;
+}
+
+.mazo > .resumen,
+.mazo > .aviso {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+/* --- La carta: el póster ocupa toda la carta y los textos van
+   encima, abajo, sobre un degradado oscuro para que se lean --- */
+.carta {
+  position: relative;
+  height: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 18px;
+  background: var(--superficie);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;          /* en el móvil, arrastrar no mueve la página */
+  transition: transform 0.3s ease, opacity 0.3s ease;
+}
+
+/* Mientras se arrastra, la carta sigue al dedo sin retraso */
+.carta--arrastrando {
+  cursor: grabbing;
+  transition: none;
+}
+
+.carta--saliendo {
+  opacity: 0;
+}
+
+.carta__poster,
+.carta__poster .poster {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.carta__poster .poster {
+  display: block;
+  object-fit: cover;
+  -webkit-user-drag: none;
+}
+
+.carta .poster--vacio span {
+  display: none;               /* sin póster, el título ya está abajo */
+}
+
+.carta__textos {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 5rem 1.25rem 1.25rem;
+  background: linear-gradient(to top, rgba(9, 9, 17, 0.98) 50%, rgba(9, 9, 17, 0));
+}
+
+/* Géneros: pastillas semitransparentes encima del título */
+.carta__generos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.carta__generos li {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(6px);
+  color: var(--texto-claro);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.carta__titulo {
+  margin: 0 0 0.15rem;
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.15;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+
+.carta__datos {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.carta__voces {
+  margin: 0.75rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--texto-claro);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.carta__voces--vacio {
+  color: var(--texto-suave);
+  font-style: italic;
+}
+
+.carta__etiqueta {
+  display: block;
+  margin-bottom: 0.15rem;
+  color: var(--violeta-claro);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.carta__personaje {
+  color: var(--texto-suave);
+}
+
+.carta__audio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+/* Sellos: aparecen al arrastrar la carta hacia su lado */
+.carta__sello {
+  position: absolute;
+  top: 1.25rem;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  background: rgba(9, 9, 17, 0.7);
+  box-shadow: 0 0 24px currentColor;
+  font-size: 2rem;
+  opacity: 0;
+  transform: scale(0.5) rotate(-15deg);
+  transition: opacity 0.15s, transform 0.2s;
+}
+
+.carta__sello--derecha   { left: 1.25rem;  color: var(--personaje); }
+.carta__sello--izquierda { right: 1.25rem; color: var(--error); }
+.carta__sello--arriba    { left: calc(50% - 36px); color: var(--exito); }
+
+.carta[data-hacia="derecha"] .carta__sello--derecha,
+.carta[data-hacia="izquierda"] .carta__sello--izquierda,
+.carta[data-hacia="arriba"] .carta__sello--arriba,
+.carta--derecha .carta__sello--derecha,
+.carta--izquierda .carta__sello--izquierda,
+.carta--arriba .carta__sello--arriba {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+/* --- Botones de la ronda: círculo con el icono y el texto debajo --- */
+.match-botones {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1.75rem;
+  margin-top: 0.75rem;
+}
+
+.boton-match {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--texto-suave);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.boton-match__icono {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: rgba(21, 20, 31, 0.85);
+  font-size: 1.5rem;
+  transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+}
+
+/* El del medio, más pequeño; el de "me apetece", el más grande y relleno */
+.boton-match--arriba .boton-match__icono {
+  width: 48px;
+  height: 48px;
+  margin-top: 6px;
+  font-size: 1.125rem;
+}
+
+.boton-match--derecha .boton-match__icono {
+  width: 72px;
+  height: 72px;
+  margin-top: -6px;
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--violeta), var(--personaje));
+  box-shadow: 0 8px 24px rgba(244, 114, 182, 0.35);
+  color: #fff;
+  font-size: 1.875rem;
+}
+
+.boton-match--izquierda .boton-match__icono { color: var(--error); }
+.boton-match--arriba .boton-match__icono    { color: var(--exito); }
+
+.boton-match:hover,
+.boton-match:focus-visible {
+  color: var(--texto);
+}
+
+.boton-match:hover .boton-match__icono {
+  transform: scale(1.1);
+  box-shadow: 0 0 20px currentColor;
+}
+
+.boton-match--derecha:hover .boton-match__icono {
+  box-shadow: 0 10px 32px rgba(244, 114, 182, 0.6);
+}
+
+/* Al pulsar, el botón se "hunde" un poco */
+.boton-match:active .boton-match__icono {
+  transform: scale(0.92);
+}
+
+/* Deshacer, "Ver mi match ya" y "Saltar por ahora" */
+.match-extra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.match-extra .boton {
+  border-radius: 999px;
+  background: rgba(21, 20, 31, 0.7);
+}
+
+.match-extra .boton:disabled {
+  visibility: hidden;          /* sin nada que deshacer, no se ve */
+}
+
+/* "Ver mi match ya" llama la atención con el borde violeta */
+#ya {
+  border-color: var(--violeta);
+  color: var(--violeta-claro);
+}
+
+.match-ayuda {
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 0 0.35em;
+  border: 1px solid var(--borde-campo);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--superficie);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+/* --- Final: "¡Es un match!" y "¡Listo!" --- */
+.match-final {
+  padding-top: 1rem;
+}
+
+/* Corazones que suben detrás del título (match.js pone su posición,
+   tamaño y retraso con variables) */
+.match-celebracion {
+  position: relative;
+  padding-top: 2rem;
+}
+
+.match-corazones {
+  position: absolute;
+  inset: 0 10% -1rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.match-corazones span {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  color: var(--personaje);
+  font-size: var(--tamano);
+  opacity: 0;                  /* sin animación, no se ven */
+  animation: match-sube 2.6s ease-out var(--retraso) both;
+}
+
+.match-corazones span:nth-child(odd) {
+  color: var(--violeta-claro);
+}
+
+@keyframes match-sube {
+  0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-140px) scale(1.1); }
+}
+
+.match-final__aviso {
+  position: relative;
+  margin: 0 0 1.75rem;
+  background: linear-gradient(90deg, var(--violeta-claro), var(--personaje));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  animation: match-aparece 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes match-aparece {
+  from { opacity: 0; transform: scale(0.6); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes match-latido {
+  0%, 100% { transform: scale(1); }
+  15%      { transform: scale(1.15); }
+  30%      { transform: scale(1); }
+  45%      { transform: scale(1.1); }
+}
+
+.match-resultado {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 2.5rem;
+  align-items: center;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* El póster del match, con un brillo violeta y rosa alrededor */
+.match-resultado__poster .poster {
+  width: 100%;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 2px rgba(189, 138, 255, 0.6),
+    0 0 60px rgba(165, 107, 238, 0.35),
+    0 24px 60px rgba(0, 0, 0, 0.6);
+  transform: rotate(-2deg);
+  animation: match-entra 0.7s ease-out both;
+}
+
+@keyframes match-entra {
+  from { opacity: 0; transform: rotate(-8deg) translateY(30px); }
+  to   { opacity: 1; transform: rotate(-2deg); }
+}
+
+.match-resultado__antetitulo {
+  margin: 0;
+  color: var(--violeta-claro);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.match-resultado__titulo {
+  margin: 0.25rem 0 0.35rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.match-resultado .carta__generos {
+  margin-top: 0.75rem;
+}
+
+.match-resultado__elegida {
+  display: inline-block;
+  margin: 0.25rem 0 0;
+  padding: 0.2rem 0.75rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(165, 107, 238, 0.25), rgba(244, 114, 182, 0.25));
+  color: var(--texto);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* El motivo, como una cita con una línea de color a la izquierda */
+.match-resultado__motivo {
+  margin: 1.25rem 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--personaje);
+  border-radius: 0 var(--radio) var(--radio) 0;
+  background: rgba(21, 20, 31, 0.7);
+  color: var(--texto-claro);
+  font-size: 1.0625rem;
+}
+
+.match-final__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.match-listo .match-final__acciones {
+  justify-content: center;
+}
+
+.match-final__mensaje {
+  min-height: 1.5em;
+  margin: 0.75rem 0 0;
+  color: var(--exito);
+  font-size: 0.875rem;
+}
+
+.match-listo__icono {
+  margin: 0;
+  font-size: 3.5rem;
+  animation: match-aparece 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.match-final .bloque {
+  max-width: 900px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Tira con los pósters pequeños de la ronda */
+.match-tira h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.match-tira__numero {
+  padding: 0 0.6rem;
+  border-radius: 999px;
+  background: var(--violeta-fondo);
+  color: var(--violeta-claro);
+  font-size: 0.875rem;
+}
+
+.match-tira__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match-tira__lista .poster {
+  border-radius: var(--radio);
+  transition: transform 0.15s;
+}
+
+.match-tira__lista a:hover .poster {
+  transform: translateY(-4px);
+}
+
+.match-tira__lista .poster--vacio {
+  padding: 0.35rem;
+  font-size: 0.625rem;
+  overflow-wrap: anywhere;
+}
+
+/* La película del match, si es una de las de la ronda */
+.match-tira__destacada .poster {
+  box-shadow: 0 0 0 2px var(--personaje), 0 0 16px rgba(244, 114, 182, 0.5);
+}
+
+/* --- Móvil --- */
+@media (max-width: 720px) {
+  .match-abanico {
+    height: 150px;
+    transform: scale(0.85);
+  }
+
+  .match-como {
+    gap: 0.5rem;
+  }
+
+  .match-como li {
+    padding: 0.75rem 0.25rem;
+    font-size: 0.8125rem;
+  }
+
+  .match-modos {
+    grid-template-columns: 1fr;
+  }
+
+  .match-ronda {
+    gap: 1rem;
+    padding-top: 0;
+  }
+
+  /* La cabecera del móvil es más alta: la carta, un poco más baja */
+  .mazo {
+    width: min(360px, 100%, 50vh * 2 / 3);
+  }
+
+  .match-botones {
+    margin-top: 0.25rem;
+  }
+
+  /* En el móvil se arrastra con el dedo: la ayuda del teclado sobra */
+  .match-ayuda {
+    display: none;
+  }
+
+  .match-resultado {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    text-align: center;
+  }
+
+  .match-resultado__poster {
+    width: min(220px, 65%);
+    margin: 0 auto;
+  }
+
+  .match-resultado .carta__generos,
+  .match-final__acciones {
+    justify-content: center;
+  }
+
+  .match-resultado__motivo {
+    text-align: left;
+  }
+
+  /* "También encajan contigo": dos por fila */
+  .match-final .rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   15. ACABADO VISUAL: toda la web más estilizada, con los colores de siempre
+   ---------------------------------------------------------------------
+   Esta sección va al final (antes de la de accesibilidad) a propósito:
+   retoca los componentes de las secciones anteriores sin cambiarlos,
+   así que si algo no gusta, basta con quitar aquí la regla.
+   Solo usa los colores de la guía de estilo (el violeta y sus tonos):
+   luz violeta de fondo, cristal en la cabecera, un brillo violeta en lo
+   importante y movimiento suave al pasar el ratón.
+   --------------------------------------------------------------------- */
+
+:root {
+  /* Un degradado sutil entre los dos violetas de la guía: da volumen
+     a los botones y círculos sin añadir colores nuevos */
+  --degradado: linear-gradient(135deg, var(--violeta-claro), var(--violeta));
+  --degradado-texto: linear-gradient(90deg, var(--violeta-claro), var(--violeta));
+  --brillo: 0 8px 28px rgba(165, 107, 238, 0.28);
+}
+
+/* --- Fondo: dos luces violetas muy suaves arriba.
+   Van fijas, así que se quedan quietas al hacer scroll --- */
+body {
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(165, 107, 238, 0.2), transparent 70%),
+    radial-gradient(700px 450px at 90% -5%, rgba(165, 107, 238, 0.08), transparent 70%),
+    var(--fondo);
+  background-attachment: fixed;
+}
+
+/* El contenido entra con un pequeño fundido al cargar cada página */
+main {
+  animation: aparece 0.4s ease-out both;
+}
+
+@keyframes aparece {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* --- Cabecera de cristal: semitransparente y desenfoca lo de detrás --- */
+.cabecera {
+  background: rgba(13, 12, 22, 0.72);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+/* La página actual del menú, subrayada con el degradado */
+.cabecera nav a {
+  position: relative;
+  border-bottom: 0;
+  transition: color 0.2s;
+}
+
+.cabecera nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--degradado-texto);
+  transform: scaleX(0);
+  transition: transform 0.25s ease-out;
+}
+
+.cabecera nav a:hover::after,
+.cabecera nav a[aria-current='page']::after {
+  transform: scaleX(1);
+}
+
+.sesion__inicial {
+  background: var(--degradado);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08);
+}
+
+/* --- Títulos de página con el degradado --- */
+.portada h1,
+.conexiones-cabecera h1 {
+  display: inline-block;          /* el degradado ocupa solo la palabra */
+  background: linear-gradient(90deg, var(--texto) 20%, var(--violeta-claro));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Botones: redondeados; el principal con el degradado y brillo --- */
+.boton {
+  border-radius: 999px;
+  transition: background 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+}
+
+.boton:not(.boton--secundario):not(.boton--peligro) {
+  border-color: transparent;
+  background: var(--degradado);   /* el texto sigue oscuro: buen contraste */
+}
+
+.boton:not(.boton--secundario):not(.boton--peligro):hover {
+  background: var(--degradado);
+  box-shadow: var(--brillo);
+  transform: translateY(-1px);
+}
+
+.boton--secundario {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.boton--secundario:hover {
+  background: rgba(165, 107, 238, 0.12);
+}
+
+.boton:active {
+  transform: scale(0.97);
+}
+
+.boton:disabled:hover {
+  box-shadow: none;
+  transform: none;
+}
+
+/* --- Tarjetas de película: el póster sube, brilla y se acerca un poco --- */
+.tarjeta .poster {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease-out, box-shadow 0.25s;
+}
+
+.tarjeta a:hover .poster {
+  transform: translateY(-6px) scale(1.02);
+  box-shadow:
+    0 0 0 1px rgba(189, 138, 255, 0.5),
+    0 16px 36px rgba(0, 0, 0, 0.55),
+    0 0 30px rgba(165, 107, 238, 0.25);
+}
+
+.tarjeta__titulo {
+  transition: color 0.2s;
+}
+
+.tarjeta a:hover .tarjeta__titulo {
+  color: var(--violeta-claro);
+}
+
+/* --- Paneles y tarjetas con borde: un poco de cristal y brillo al
+   pasar el ratón (voces, pasos del inicio, reparto, datos...) --- */
+.tarjeta-voz,
+.paso,
+.reparto-fila,
+.panel-datos,
+.fila-persona,
+.personaje-tarjeta,
+.match-modo,
+.match-como li {
+  background: linear-gradient(160deg, rgba(28, 26, 42, 0.85), rgba(21, 20, 31, 0.85));
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+.tarjeta-voz,
+.reparto-fila,
+.fila-persona,
+.personaje-tarjeta,
+.paso {
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.tarjeta-voz:hover,
+.reparto-fila:hover,
+.fila-persona:hover,
+.personaje-tarjeta:hover,
+.paso:hover {
+  border-color: rgba(189, 138, 255, 0.45);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 24px rgba(165, 107, 238, 0.12);
+  transform: translateY(-2px);
+}
+
+/* Iconos de los pasos del inicio, con el degradado */
+.paso__icono {
+  background: var(--degradado);
+  color: var(--fondo);
+  box-shadow: var(--brillo);
+}
+
+/* --- Iniciales de las voces (cuando no hay foto): círculo con el
+   degradado, como el avatar del usuario --- */
+.tarjeta-voz__iniciales,
+.reparto-fila__foto--voz,
+.fila-persona__foto--voz,
+.voz-principal__retrato,
+.perfil-usuario__inicial {
+  border: 0;
+  border-radius: 50%;
+  background: var(--degradado);
+  color: var(--fondo);            /* oscuro sobre el degradado: contraste alto */
+  box-shadow: 0 4px 14px rgba(165, 107, 238, 0.3);
+}
+
+/* Retrato grande con iniciales (ficha del actor de doblaje) */
+.perfil__retrato:not(.perfil__retrato--foto) {
+  border-color: rgba(189, 138, 255, 0.3);
+  background:
+    radial-gradient(circle at 30% 20%, rgba(189, 138, 255, 0.3), transparent 60%),
+    linear-gradient(160deg, rgba(165, 107, 238, 0.45), rgba(21, 20, 31, 0.9));
+  color: #fff;
+  text-shadow: 0 4px 20px rgba(165, 107, 238, 0.6);
+}
+
+/* --- Campos de texto: brillo violeta al escribir en ellos --- */
+.filtros__busqueda input,
+.buscador input,
+.campo input,
+.conexiones-buscar input {
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filtros__busqueda input:focus,
+.buscador input:focus,
+.campo input:focus,
+.conexiones-buscar input:focus {
+  border-color: var(--violeta);
+  box-shadow: 0 0 0 3px rgba(165, 107, 238, 0.2);
+  outline: none;
+}
+
+/* --- Pestañas de la ficha: la activa subrayada con el degradado --- */
+.pestanas__lista [aria-selected='true'] {
+  border-image: var(--degradado-texto) 1;
+}
+
+/* --- Etiquetas de género: al pasar el ratón, violeta --- */
+.etiqueta {
+  transition: border-color 0.2s, color 0.2s;
+}
+
+a.etiqueta:hover,
+.etiqueta:hover {
+  border-color: rgba(189, 138, 255, 0.5);
+  color: var(--texto);
+}
+
+/* El motivo de las recomendaciones, con el degradado */
+.motivo {
+  background: var(--degradado-texto);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Pie: línea de degradado arriba en lugar del borde gris --- */
+.pie {
+  position: relative;
+  border-top: 0;
+  margin-top: 2rem;
+}
+
+.pie::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(165, 107, 238, 0.5), transparent);
+}
+
+/* --- Barra de desplazamiento a juego (Chrome, Edge y Firefox) --- */
+html {
+  scrollbar-color: #3a3452 var(--fondo);
+}
+
+::selection {
+  background: rgba(165, 107, 238, 0.45);
+  color: #fff;
+}
+
+/* ---------------------------------------------------------------------
+   16. PREFERENCIAS DE ACCESIBILIDAD
    --------------------------------------------------------------------- */
 
 /* Si el usuario ha pedido menos animaciones, se quitan las transiciones */

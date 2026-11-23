@@ -4,8 +4,10 @@
 // Recomienda películas a partir de lo que le ha gustado al usuario.
 //
 // 1. Películas de partida ("base"): las favoritas, las valoradas con
-//    4 o 5 estrellas y las vistas que no ha valorado mal. Las
-//    favoritas y las de 4-5 estrellas cuentan el doble (peso 2).
+//    4 o 5 estrellas, las vistas que no ha valorado mal y las que ha
+//    respondido en Match con "me gusta" o "me apetece". Las favoritas,
+//    las de 4-5 estrellas y las de "me gusta" cuentan el doble (peso 2).
+//    Una película con "no me gusta" nunca es de partida.
 // 2. Cada película candidata suma puntos por lo que tiene en común:
 //      - una voz de sus voces favoritas ........... 4 puntos
 //      - una voz de una película de partida ....... 3 × peso
@@ -32,11 +34,12 @@ const PUNTOS = { vozFavorita: 4, voz: 3, actor: 2, genero: 3 };
 // Se reutiliza en varias consultas (siempre con el id del usuario como "?").
 const BASE = `
   SELECT pelicula_id,
-         CASE WHEN favorita OR valoracion >= 4 THEN 2 ELSE 1 END AS peso
+         CASE WHEN favorita OR valoracion >= 4 OR gusto = 1 THEN 2 ELSE 1 END AS peso
     FROM usuarios_peliculas
    WHERE usuario_id = ?
-     AND (favorita OR vista)
-     AND (valoracion IS NULL OR valoracion >= 3)`;
+     AND (favorita OR vista OR interes = 1 OR gusto = 1)
+     AND (valoracion IS NULL OR valoracion >= 3)
+     AND (gusto IS NULL OR gusto = 1)`;
 
 // Condición para descartar las películas que el usuario ya tiene
 const NO_SUYA = `

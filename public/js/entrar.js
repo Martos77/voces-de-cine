@@ -37,10 +37,11 @@ function paginaDeVuelta() {
 }
 
 /**
- * Envía un formulario a la API y, si va bien, vuelve a la página anterior.
- * Si la API responde con un error, lo muestra en el formulario.
+ * Envía un formulario a la API y, si va bien, lleva al usuario a su
+ * destino. Si la API responde con un error, lo muestra en el formulario.
+ * @param {string} destino - página a la que ir si todo va bien
  */
-async function enviar(formulario, ruta) {
+async function enviar(formulario, ruta, destino) {
   const error = formulario.querySelector('.acceso__error');
   const boton = formulario.querySelector('button[type="submit"]');
   error.textContent = '';
@@ -50,7 +51,7 @@ async function enviar(formulario, ruta) {
     // Object.fromEntries(new FormData(...)) → { email: '...', contrasena: '...' }
     const datos = Object.fromEntries(new FormData(formulario));
     await enviarApi(ruta, 'POST', datos);
-    window.location.href = paginaDeVuelta();
+    window.location.href = destino;
   } catch (e) {
     error.textContent = e.message;   // textContent: seguro frente a XSS
     boton.disabled = false;
@@ -59,14 +60,16 @@ async function enviar(formulario, ruta) {
 
 // --- Eventos ------------------------------------------------------------
 
+// Al entrar, se vuelve a la página de la que venía
 formularios.entrar.addEventListener('submit', (evento) => {
   evento.preventDefault();
-  enviar(formularios.entrar, '/api/auth/login');
+  enviar(formularios.entrar, '/api/auth/login', paginaDeVuelta());
 });
 
+// Al crear la cuenta, primero la ronda "Tus gustos"
 formularios.registro.addEventListener('submit', (evento) => {
   evento.preventDefault();
-  enviar(formularios.registro, '/api/auth/registro');
+  enviar(formularios.registro, '/api/auth/registro', 'match.html?ronda=gustos');
 });
 
 // Enlaces "Crea una" / "Entra" para cambiar de formulario

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Match · Voces de Cine</title>
+  <!-- Tipografía Inter (Google Fonts), la definida en la guía de estilo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <!-- Barra de navegación común a todas las páginas -->
+  <header class="cabecera">
+    <a class="marca" href="index.html">
+      <!-- Icono de onda de voz, dibujado con líneas (SVG) -->
+      <svg class="marca__icono" viewBox="0 0 28 28" fill="none" stroke="currentColor"
+           stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 12v4M7 9v10M11 5v18M15 9v10M19 6v16M23 11v6"/>
+      </svg>
+      <span>Voces <span class="marca__acento">de Cine</span></span>
+    </a>
+    <nav aria-label="Principal">
+      <a href="catalogo.html">Películas</a>
+      <a href="voces.html">Voces</a>
+      <a href="conexiones.html">Conexiones</a>
+      <a href="match.html" aria-current="page">Match</a>
+    </nav>
+    <!-- Aquí sesion.js pondrá "Entrar" o el nombre del usuario -->
+    <div class="cabecera__sesion" id="sesion"></div>
+  </header>
+
+  <main class="contenedor match">
+    <!-- Fondo: el póster de la carta actual, desenfocado (solo decora) -->
+    <div class="match-fondo" id="fondo" aria-hidden="true"></div>
+
+    <!-- 1. Portada: qué es Match y elegir el tipo de ronda -->
+    <section class="match-portada" id="portada">
+      <!-- Abanico de pósters populares (match.js lo rellena; solo decora) -->
+      <div class="match-abanico" id="abanico" aria-hidden="true"></div>
+
+      <h1 class="match-portada__titulo">Match</h1>
+      <p class="match-portada__texto" id="portada-texto">
+        Pasa películas hasta encontrar 20 que te apetezcan y te diremos cuál
+        encaja mejor con todas: por sus voces, sus actores, su director y su género.
+      </p>
+
+      <!-- Cómo funciona: los tres botones de la ronda -->
+      <ul class="match-como">
+        <li>
+          <span class="match-como__icono match-como__icono--izquierda" aria-hidden="true">✕</span>
+          <strong>Paso</strong>
+          <span>No me interesa</span>
+        </li>
+        <li>
+          <span class="match-como__icono match-como__icono--arriba" aria-hidden="true">✓</span>
+          <strong>La he visto</strong>
+          <span>Se guarda en tu perfil</span>
+        </li>
+        <li>
+          <span class="match-como__icono match-como__icono--derecha" aria-hidden="true">♥</span>
+          <strong>Me apetece</strong>
+          <span>Cuenta para tu match</span>
+        </li>
+      </ul>
+
+      <!-- Tipo de ronda: dos opciones con radio (accesible con el teclado) -->
+      <fieldset class="match-modos" id="modos">
+        <legend class="visualmente-oculto">¿Qué películas quieres ver?</legend>
+        <label class="match-modo">
+          <input type="radio" name="modo" value="sin-ver" checked>
+          <span class="match-modo__titulo">Solo las que no he visto</span>
+          <span class="match-modo__texto">Para descubrir algo nuevo.</span>
+        </label>
+        <label class="match-modo">
+          <input type="radio" name="modo" value="todas">
+          <span class="match-modo__titulo">Todas</span>
+          <span class="match-modo__texto">También las que ya has visto, por si te apetece repetir.</span>
+        </label>
+      </fieldset>
+      <button type="button" class="boton boton--grande" id="empezar">Empezar</button>
+    </section>
+
+    <!-- 2. La ronda: progreso, la carta y los botones -->
+    <section class="match-ronda" id="ronda" hidden>
+      <div class="match-ronda__cabecera">
+        <h1 class="match-ronda__titulo" id="titulo-ronda">Match</h1>
+        <p class="match-progreso" aria-live="polite">
+          <span class="match-progreso__barra"><span id="barra"></span></span>
+          <span id="progreso-texto"></span>
+        </p>
+      </div>
+
+      <!-- Aquí match.js pone la carta (y la siguiente, detrás) -->
+      <div class="mazo" id="mazo"></div>
+
+      <!-- Los botones cambian según la ronda (match.js los rellena) -->
+      <div class="match-botones" id="botones"></div>
+
+      <div class="match-extra">
+        <button type="button" class="boton boton--secundario boton--pequeno" id="deshacer" disabled>Deshacer</button>
+        <button type="button" class="boton boton--secundario boton--pequeno" id="ya" hidden>Ver mi match ya</button>
+        <a class="boton boton--secundario boton--pequeno" href="index.html" id="saltar" hidden>Saltar por ahora</a>
+      </div>
+      <p class="match-ayuda">También con el teclado: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> y <kbd>Z</kbd> para deshacer.</p>
+    </section>
+
+    <!-- 3. El final: "¡Es un match!" o "¡Listo!" en la primera ronda -->
+    <section class="match-final" id="final" hidden aria-live="polite"></section>
+  </main>
+
+  <footer class="pie">
+    <p>Este producto utiliza la API de TMDB, pero no está avalado ni certificado por TMDB.</p>
+  </footer>
+
+  <script type="module" src="js/match.js"></script>
+  <!-- Sesión del usuario en la cabecera (en todas las páginas) -->
+  <script type="module" src="js/sesion.js"></script>
+</body>
+</html>

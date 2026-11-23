@@ -6,8 +6,7 @@
 // en la petición. Así nadie puede cambiar los datos de otro usuario.
 //
 //   GET /api/usuario/peliculas/:id → estado de la película para el usuario
-//   PUT /api/usuario/peliculas/:id → cambiar vista, favorita, pendiente
-//                                    o valoración (solo lo que se envíe)
+//   // PUT /api/usuario/peliculas/:id  { vista?, favorita?, pendiente?, valoracion?, interes?, gusto? }
 //   GET    /api/usuario/voces/:id  → ¿es una voz favorita? { favorita }
 //   PUT    /api/usuario/voces/:id  → añadirla a las favoritas
 //   DELETE /api/usuario/voces/:id  → quitarla de las favoritas
@@ -83,6 +82,20 @@ router.put('/peliculas/:id', async (req, res, next) => {
         return res.status(400).json({ error: 'La valoración debe ser un número del 1 al 5.' });
       }
       estado.valoracion = v;
+    }
+
+        // Respuestas de Match:
+    //   interes: true = me apetece, false = paso
+    //   gusto:   true = me gusta,   false = no me gusta
+    //   null = quitar la respuesta
+    for (const campo of ['interes', 'gusto']) {
+      if (campo in cambios) {
+        const valor = cambios[campo];
+        if (valor !== null && typeof valor !== 'boolean') {
+          return res.status(400).json({ error: `El campo "${campo}" debe ser true, false o null.` });
+        }
+        estado[campo] = valor;
+      }
     }
 
     // Reglas para que el estado sea coherente:

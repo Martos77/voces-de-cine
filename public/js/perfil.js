@@ -87,17 +87,26 @@ function htmlVoces(voces) {
 /**
  * Hueco de la sección "Recomendado para ti". Se rellena después con
  * cargarRecomendaciones(), para no retrasar el resto del perfil.
- * @param {number} numPeliculas - películas favoritas o vistas
+ * @param {Array} peliculas - todas sus películas (con su estado)
  * @param {number} numVoces - voces favoritas
  */
-function htmlRecomendaciones(numPeliculas, numVoces) {
+function htmlRecomendaciones(peliculas, numVoces) {
+  const contar = (condicion) => peliculas.filter(condicion).length;
+  const numMarcadas = contar((p) => p.favorita || p.vista);
+  const numMatch = contar((p) => p.gusto === true || p.interes === true);
+
   // Explicación de en qué se basan, con sus propios números
   const base = [];
-  if (numPeliculas > 0) base.push(numPeliculas === 1 ? '1 película favorita o vista' : `${numPeliculas} películas favoritas o vistas`);
+  if (numMarcadas > 0) base.push(numMarcadas === 1 ? '1 película favorita o vista' : `${numMarcadas} películas favoritas o vistas`);
+  if (numMatch > 0) base.push(numMatch === 1 ? '1 película que te gusta o te apetece' : `${numMatch} películas que te gustan o te apetecen`);
   if (numVoces > 0) base.push(numVoces === 1 ? '1 voz favorita' : `${numVoces} voces favoritas`);
+
+  // "a, b y c" en lugar de "a y b y c"
+  const lista = base.length > 1 ? `${base.slice(0, -1).join(', ')} y ${base.at(-1)}` : base[0];
+  const enlaceGustos = '<a href="match.html?ronda=gustos">Cuéntanos tus gustos</a>';
   const explicacion = base.length > 0
-    ? `Calculadas a partir de ${base.join(' y ')}: sus voces, sus actores y sus géneros.`
-    : 'Cuando marques películas como favoritas, las valores o guardes voces favoritas, aquí verás recomendaciones hechas para ti.';
+    ? `Calculadas a partir de ${lista}: sus voces, sus actores y sus géneros. ¿Quieres afinarlas? ${enlaceGustos}.`
+    : `${enlaceGustos}, marca películas como favoritas o guarda voces favoritas y aquí verás recomendaciones hechas para ti.`;
 
   return `
     <section class="bloque" aria-labelledby="titulo-recomendadas">
@@ -250,7 +259,7 @@ async function iniciar() {
 
         perfil.innerHTML =
       htmlCabecera(usuario) +
-      htmlRecomendaciones(peliculas.filter((p) => p.favorita || p.vista).length, voces.length) +
+            htmlRecomendaciones(peliculas, voces.length)  +
       htmlListaPeliculas('Favoritas', favoritas,
         'Todavía no tienes películas favoritas. Pulsa «Favorita» en la ficha de una película.') +
       htmlListaPeliculas('Pendientes', pendientes,
