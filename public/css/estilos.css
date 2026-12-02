@@ -2676,9 +2676,9 @@ a.tarjeta-reparto:hover .tarjeta-reparto__foto {
 @media (max-width: 720px) {
   .conexiones-cabecera {
     flex-direction: column;
+    flex-wrap: nowrap;       /* en columna, "wrap" deja el buscador más ancho que la pantalla */
     align-items: stretch;
   }
-
   .conexiones-buscar {
     flex-basis: auto;
   }
@@ -2721,7 +2721,6 @@ a.tarjeta-reparto:hover .tarjeta-reparto__foto {
   background-size: cover;
   filter: blur(70px) saturate(1.5) brightness(0.5);
   opacity: 0.6;
-  transform: scale(1.2);       /* el desenfoque no deja bordes claros */
   transition: background-image 0.5s;
   pointer-events: none;
 }
