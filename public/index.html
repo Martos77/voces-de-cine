@@ -97,6 +97,24 @@
         </li>
       </ol>
     </section>
+    <!-- Para empezar a explorar: las películas con más información
+         (doblaje completo, muchas voces en común y, algunas, audios) -->
+    <section aria-labelledby="titulo-explorar" id="explorar">
+      <div class="seccion-cabecera">
+        <h2 id="titulo-explorar">Para empezar a explorar</h2>
+        <a href="catalogo.html?soloDoblaje=1">Ver todas las películas con doblaje →</a>
+      </div>
+      <p class="ficha__secundario">
+        Estas películas tienen el reparto de doblaje completo y comparten voces con
+        muchas otras: son el mejor punto de partida para descubrir la plataforma.
+        En las marcadas con <span aria-hidden="true">🎧</span> «Con audio» puedes
+        escuchar la voz original y la doblada.
+      </p>
+      <!-- Aquí inicio.js pondrá las tarjetas de las películas -->
+      <ul id="para-explorar" class="rejilla rejilla--catalogo">
+        <li class="resumen">Cargando…</li>
+      </ul>
+    </section>
     <!-- Recomendado para ti: solo con la sesión iniciada.
          Está oculta (hidden) hasta que inicio.js sepa quién es el usuario -->
     <section aria-labelledby="titulo-recomendadas" id="seccion-recomendadas" hidden>
@@ -111,13 +129,6 @@
       </p>
       <!-- Aquí inicio.js pondrá el carrusel -->
       <div id="recomendadas"></div>
-    </section>
-    <section aria-labelledby="titulo-destacadas">
-      <h2 id="titulo-destacadas">Películas destacadas</h2>
-      <!-- Aquí inicio.js pondrá las tarjetas de las películas -->
-      <ul id="destacadas" class="rejilla">
-        <li class="resumen">Cargando…</li>
-      </ul>
     </section>
     <!-- Una voz, muchos personajes: un profesional elegido al azar y
          varios de los personajes a los que ha puesto voz -->

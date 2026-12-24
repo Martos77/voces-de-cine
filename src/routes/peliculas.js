@@ -2,6 +2,7 @@
 // RUTAS DE PELÍCULAS   ·   /api/peliculas
 // =====================================================================
 //   GET /api/peliculas                         → listado de películas
+//   GET /api/peliculas/para-explorar           → las mejores para empezar
 //   GET /api/peliculas/:id                     → ficha de una película
 //   GET /api/peliculas/:id/voces-compartidas   → películas con voces en común
 //
@@ -38,6 +39,16 @@ router.get('/', async (req, res, next) => {
     });
     // { peliculas: [...], total, pagina, totalPaginas }
     res.json(resultado);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// Películas para empezar a explorar (las que tienen más información).
+// Va ANTES de "/:id": si no, Express entendería "para-explorar" como un id.
+router.get('/para-explorar', async (req, res, next) => {
+  try {
+    res.json(await peliculasModel.paraExplorar(6));
   } catch (error) {
     next(error);
   }

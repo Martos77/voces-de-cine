@@ -257,9 +257,9 @@ async function iniciar() {
     const pendientes = peliculas.filter((p) => p.pendiente);
     const vistas = peliculas.filter((p) => p.vista);
 
-        perfil.innerHTML =
+    perfil.innerHTML =
       htmlCabecera(usuario) +
-            htmlRecomendaciones(peliculas, voces.length)  +
+      htmlRecomendaciones(peliculas, voces.length) +
       htmlListaPeliculas('Favoritas', favoritas,
         'Todavía no tienes películas favoritas. Pulsa «Favorita» en la ficha de una película.') +
       htmlListaPeliculas('Pendientes', pendientes,
@@ -274,7 +274,7 @@ async function iniciar() {
       htmlAjustes(usuario);
 
     activarFormularioDatos();
-    activarFormularioEliminar();    
+    activarFormularioEliminar();
     // Las recomendaciones se cargan aparte (no hace falta esperarlas)
     cargarRecomendaciones();
   } catch (error) {

@@ -544,6 +544,17 @@ img { max-width: 100%; display: block; }
   font-size: 0.8125rem;
 }
 
+/* "Para empezar a explorar" (inicio): el sello de audio y, debajo,
+   con cuántas películas comparte voces */
+.tarjeta__extra .sello {
+  margin-right: 0.35rem;
+}
+
+.tarjeta__conexiones {
+  display: block;
+  margin-top: 0.25rem;
+}
+
 /* Motivo de una recomendación, debajo del año ("Comparte la voz de...") */
 .motivo {
   display: block;

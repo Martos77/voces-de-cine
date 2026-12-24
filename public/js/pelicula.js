@@ -164,7 +164,8 @@ const POR_PAGINA_REPARTO = 8;
  */
 function htmlRepartoDoblaje(conVoz, sinVoz) {
   if (conVoz.length === 0) {
-    return '<p class="aviso">Todavía no hay datos de doblaje para esta película.</p>';
+    return `<p class="aviso">Todavía no hay datos de doblaje para esta película.
+      <a href="index.html#explorar">Prueba con alguna de las que tienen el reparto completo</a>.</p>`;
   }
 
   // Cada lado es una "celda": el enlace a la persona y, si hay

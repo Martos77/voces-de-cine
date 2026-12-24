@@ -1,10 +1,10 @@
 // =====================================================================
 // PÁGINA DE INICIO (index.html)
 // =====================================================================
-// Muestra las "Películas destacadas": las más populares de entre las
-// que tienen doblaje registrado, que son las que mejor enseñan lo que
-// ofrece la plataforma. No necesita una ruta nueva en la API: usa la
-// misma del catálogo con el filtro "soloDoblaje".
+// "Para empezar a explorar": las películas con más información (con
+// audios y con más voces en común con otras), que son las que mejor
+// enseñan lo que ofrece la plataforma. Las elige el servidor
+// (GET /api/peliculas/para-explorar).
 // =====================================================================
 
   import {
@@ -12,27 +12,35 @@
   htmlCarrusel, activarCarruseles, tarjetaRecomendada,
 } from './comun.js';
 import { obtenerUsuario } from './sesion.js';
-// Número de películas que se muestran (una fila de 4 en escritorio)
-const NUM_DESTACADAS = 4;
    // Número de voces destacadas (dos filas de 3 en escritorio)
    const NUM_VOCES = 6;
 
-const lista = document.getElementById('destacadas');
+const lista = document.getElementById('para-explorar');
 
-async function cargarDestacadas() {
+/**
+ * Lo que se añade debajo de cada tarjeta: si tiene audio y con cuántas
+ * películas comparte voces.
+ */
+function extraParaExplorar(p) {
+  const audio = p.con_audio
+    ? '<span class="sello"><span aria-hidden="true">🎧</span> Con audio</span>'
+    : '';
+  const conectadas = p.peliculas_conectadas > 0
+    ? `<span class="tarjeta__conexiones">Sus voces están en ${p.peliculas_conectadas} películas más</span>`
+    : '';
+  return audio + conectadas;
+}
+
+async function cargarParaExplorar() {
   try {
-    // Mismos parámetros que usaría el catálogo: ?soloDoblaje=1&orden=popularidad
-    const datos = await pedirApi('/api/peliculas?soloDoblaje=1&orden=popularidad');
-
-    // La API devuelve una página entera (24); nos quedamos con las primeras
-    const peliculas = datos.peliculas.slice(0, NUM_DESTACADAS);
+    const peliculas = await pedirApi('/api/peliculas/para-explorar');
 
     if (peliculas.length === 0) {
       lista.innerHTML = '<li class="resumen">Todavía no hay películas con doblaje registrado.</li>';
       return;
     }
 
-    lista.innerHTML = peliculas.map((p) => tarjetaPelicula(p)).join('');
+    lista.innerHTML = peliculas.map((p) => tarjetaPelicula(p, extraParaExplorar(p))).join('');
   } catch (error) {
     mostrarError(lista, error.message);
   }
@@ -183,6 +191,6 @@ async function cargarRecomendadas() {
 
 // --- Inicio -------------------------------------------------------------
 cargarRecomendadas();
-cargarDestacadas();
+cargarParaExplorar();
 iniciarUnaVoz();
 cargarVocesDestacadas();

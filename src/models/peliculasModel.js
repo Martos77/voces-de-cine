@@ -216,6 +216,46 @@ async function vocesCompartidas(id) {
 }
 
 /**
+ * Películas para empezar a explorar: las que tienen datos de doblaje,
+ * ordenadas por lo mucho que dan de sí:
+ *   1. primero, las que tienen fragmentos de audio;
+ *   2. después, las que comparten voces con más películas del catálogo
+ *      (son las que más caminos abren para descubrir otras);
+ *   3. a igualdad, las más populares.
+ * @param {number} limite - cuántas devolver
+ */
+async function paraExplorar(limite) {
+  // Explicación de la consulta:
+  //  - El JOIN con personajes y doblajes deja solo las películas con
+  //    doblaje, y COUNT cuenta cuántos personajes tienen voz.
+  //  - peliculas_conectadas: con cuántas OTRAS películas comparte al
+  //    menos una voz (misma idea que vocesCompartidas, pero contando).
+  //  - con_audio: si alguno de sus personajes tiene un fragmento de audio.
+  const [peliculas] = await db.query(
+    `SELECT p.id, p.titulo, p.anio, p.poster_path,
+            COUNT(DISTINCT pe.id) AS personajes_con_voz,
+            (SELECT COUNT(DISTINCT pe2.pelicula_id)
+               FROM doblajes d1
+               JOIN personajes pe1 ON pe1.id = d1.personaje_id
+               JOIN doblajes d2    ON d2.actor_doblaje_id = d1.actor_doblaje_id
+               JOIN personajes pe2 ON pe2.id = d2.personaje_id
+              WHERE pe1.pelicula_id = p.id AND pe2.pelicula_id <> p.id) AS peliculas_conectadas,
+            EXISTS (SELECT 1 FROM audios a
+                      JOIN personajes pa ON pa.id = a.personaje_id
+                     WHERE pa.pelicula_id = p.id) AS con_audio
+       FROM peliculas p
+       JOIN personajes pe ON pe.pelicula_id = p.id
+       JOIN doblajes d    ON d.personaje_id = pe.id
+      GROUP BY p.id, p.titulo, p.anio, p.poster_path, p.popularidad
+      ORDER BY con_audio DESC, peliculas_conectadas DESC, p.popularidad DESC
+      LIMIT ?`,
+    [limite]
+  );
+  // MySQL devuelve el EXISTS como 0 o 1: lo convertimos en true/false
+  return peliculas.map((p) => ({ ...p, con_audio: !!p.con_audio }));
+}
+
+/**
  * Dada una lista de id de TMDB, averigua cuáles están ya en nuestra base
  * de datos. Devuelve un Map: id de TMDB → id en nuestra base de datos.
  * Los que no estén, simplemente no aparecen en el Map.
@@ -231,4 +271,4 @@ async function buscarPorTmdbIds(tmdbIds) {
   return new Map(filas.map((f) => [f.tmdb_id, f.id]));
 }
 
-module.exports = { buscar, obtenerPorId, vocesCompartidas, buscarPorTmdbIds };
+module.exports = { buscar, obtenerPorId, vocesCompartidas, paraExplorar, buscarPorTmdbIds };
