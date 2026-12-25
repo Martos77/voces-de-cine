@@ -13,3 +13,28 @@ tmdb_id, personaje, actor_original, version, archivo
 24428, Tony Stark, Robert Downey Jr., castellano, vengadores_tony-stark_castellano.mp3
 24428, Nick Furia, Samuel L. Jackson, original, vengadores_nick-furia_original.mp3
 24428, Nick Furia, Samuel L. Jackson, castellano, vengadores_nick-furia_castellano.mp3
+#THE BATMAN
+414906, Alfred Pennyworth, Andy Serkis, original, the-batman_alfred_original.mp3
+414906, Alfred Pennyworth, Andy Serkis, castellano, the-batman_alfred_castellano.mp3
+414906, Oswald Cobb / Pingüino, Colin Farrell, original, the-batman_pinguino_original.mp3
+414906, Oswald Cobb / Pingüino, Colin Farrell, castellano, the-batman_pinguino_castellano.mp3
+#EL MENÚ
+593643, Chef Julian Slowik, Ralph Fiennes, original, el-menu_slowik_original.mp3
+593643, Chef Julian Slowik, Ralph Fiennes, castellano, el-menu_slowik_castellano.mp3
+#TITANIC
+597, Jack Dawson, Leonardo DiCaprio, original, titanic_jack_original.mp3
+597, Jack Dawson, Leonardo DiCaprio, castellano, titanic_jack_castellano.mp3
+597, Rose DeWitt Bukater, Kate Winslet, original, titanic_rose_original.mp3
+597, Rose DeWitt Bukater, Kate Winslet, castellano, titanic_rose_castellano.mp3
+#EL LOBO DE WALL STREET
+106646, Jordan Belfort, Leonardo DiCaprio, original, el-lobo-de-wall-street_jordan_original.mp3
+106646, Jordan Belfort, Leonardo DiCaprio, castellano, el-lobo-de-wall-street_jordan_castellano.mp3
+#LA LA LAND
+313369, Mia Dolan, Emma Stone, original, la-la-land_mia_original.mp3
+313369, Mia Dolan, Emma Stone, castellano, la-la-land_mia_castellano.mp3
+#CRUELLA
+337404, Estella 'Cruella' de Vil, Emma Stone, original, cruella_cruella_original.mp3
+337404, Estella 'Cruella' de Vil, Emma Stone, castellano, cruella_cruella_castellano.mp3
+#MALDITOS BASTARDOS
+16869, Coronel Hans Landa, Christoph Waltz, original, malditos-bastardos_hans-landa_original.mp3
+16869, Coronel Hans Landa, Christoph Waltz, castellano, malditos-bastardos_hans-landa_castellano.mp3
