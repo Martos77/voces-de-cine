@@ -1,0 +1,17 @@
+,Alfred Pennyworth (Juan Antonio Bernal),Chef Julian Slowik (Juan Antonio Bernal),Tony Stark (Juan Antonio Bernal),Jack Dawson (Luis Posada),Oswald Cobb (Luis Posada),Nick Furia (Miguel Ángel Jenner),Sr. Patata (Miguel Ángel Jenner),Jordan Belfort (David Robles),Estella 'Cruella' de Vil (Esther Solans),Mia Dolan (Isabel Valls),Thor (Ivan Labanda),Buzz Lightyear (José Luis Gil),Rose DeWitt Bukater (Nuria Mediavilla),Coronel Hans Landa (Pep Antón Muñoz),Phil Wenneck (Sergio Zamora),Woody (Óscar Barberán)
+Alfred Pennyworth (Juan Antonio Bernal),1.000,0.861,0.848,0.718,0.747,0.731,0.761,0.685,0.684,0.632,0.702,0.740,0.691,0.748,0.624,0.685
+Chef Julian Slowik (Juan Antonio Bernal),0.861,1.000,0.821,0.715,0.693,0.665,0.680,0.676,0.672,0.629,0.695,0.677,0.629,0.781,0.692,0.668
+Tony Stark (Juan Antonio Bernal),0.848,0.821,1.000,0.709,0.682,0.738,0.706,0.668,0.695,0.621,0.748,0.678,0.681,0.712,0.659,0.696
+Jack Dawson (Luis Posada),0.718,0.715,0.709,1.000,0.835,0.627,0.660,0.671,0.576,0.622,0.699,0.737,0.705,0.682,0.703,0.693
+Oswald Cobb (Luis Posada),0.747,0.693,0.682,0.835,1.000,0.623,0.674,0.682,0.615,0.618,0.710,0.734,0.671,0.650,0.624,0.685
+Nick Furia (Miguel Ángel Jenner),0.731,0.665,0.738,0.627,0.623,1.000,0.768,0.664,0.639,0.576,0.705,0.662,0.612,0.675,0.659,0.699
+Sr. Patata (Miguel Ángel Jenner),0.761,0.680,0.706,0.660,0.674,0.768,1.000,0.736,0.693,0.697,0.657,0.786,0.696,0.744,0.695,0.840
+Jordan Belfort (David Robles),0.685,0.676,0.668,0.671,0.682,0.664,0.736,1.000,0.706,0.730,0.770,0.768,0.661,0.737,0.755,0.763
+Estella 'Cruella' de Vil (Esther Solans),0.684,0.672,0.695,0.576,0.615,0.639,0.693,0.706,1.000,0.782,0.681,0.623,0.808,0.672,0.571,0.622
+Mia Dolan (Isabel Valls),0.632,0.629,0.621,0.622,0.618,0.576,0.697,0.730,0.782,1.000,0.602,0.709,0.742,0.655,0.628,0.671
+Thor (Ivan Labanda),0.702,0.695,0.748,0.699,0.710,0.705,0.657,0.770,0.681,0.602,1.000,0.670,0.621,0.693,0.675,0.686
+Buzz Lightyear (José Luis Gil),0.740,0.677,0.678,0.737,0.734,0.662,0.786,0.768,0.623,0.709,0.670,1.000,0.661,0.736,0.675,0.747
+Rose DeWitt Bukater (Nuria Mediavilla),0.691,0.629,0.681,0.705,0.671,0.612,0.696,0.661,0.808,0.742,0.621,0.661,1.000,0.660,0.564,0.646
+Coronel Hans Landa (Pep Antón Muñoz),0.748,0.781,0.712,0.682,0.650,0.675,0.744,0.737,0.672,0.655,0.693,0.736,0.660,1.000,0.754,0.742
+Phil Wenneck (Sergio Zamora),0.624,0.692,0.659,0.703,0.624,0.659,0.695,0.755,0.571,0.628,0.675,0.675,0.564,0.754,1.000,0.793
+Woody (Óscar Barberán),0.685,0.668,0.696,0.693,0.685,0.699,0.840,0.763,0.622,0.671,0.686,0.747,0.646,0.742,0.793,1.000
