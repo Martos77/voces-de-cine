@@ -1,3 +1,9 @@
-resemblyzer==0.1.4
-matplotlib>=3.7
+# Dependencias de la prueba de concepto (Python 3.10 a 3.12).
+# Resemblyzer se instala aparte, sin dependencias (ver README):
+#   pip install --no-deps resemblyzer==0.1.4
+torch
+librosa>=0.10
 numpy>=1.24
+scipy
+matplotlib>=3.7
+webrtcvad-wheels

@@ -10,9 +10,7 @@ Preguntas que responde:
   2. ¿Se parecen más entre sí un personaje original y su doblaje que dos
      personajes cualesquiera?
 
-Uso (desde la raíz del repositorio):
-  pip install -r prueba-concepto-voces/requirements.txt
-  python prueba-concepto-voces/similitud_voces.py
+Uso: ver prueba-concepto-voces/README.md
 
 Es un experimento aparte: la web no lo usa.
 """
@@ -30,8 +28,10 @@ torch.load = lambda *a, **k: _cargar(*a, **{**k, "weights_only": False})
 
 from resemblyzer import VoiceEncoder, preprocess_wav  # noqa: E402
 
+import logging  # noqa: E402
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
+logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)  # sin avisos si falta la letra Inter
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.colors import LinearSegmentedColormap  # noqa: E402
 from matplotlib.ticker import FuncFormatter  # noqa: E402

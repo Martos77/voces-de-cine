@@ -21,15 +21,25 @@ Voces de Cine: descubrir películas por **voces parecidas**, y no solo por la mi
 
 ## Cómo ejecutarlo
 
-Desde la raíz del repositorio, con Python 3.9 o posterior:
+Hace falta **Python 3.10, 3.11 o 3.12** (`python --version`). Desde la raíz del
+repositorio, en Windows (PowerShell):
 
 ```
-pip install -r prueba-concepto-voces/requirements.txt
-python prueba-concepto-voces/similitud_voces.py
+python -m venv .venv-voces
+.venv-voces\Scripts\python -m pip install -r prueba-concepto-voces\requirements.txt
+.venv-voces\Scripts\python -m pip install --no-deps resemblyzer==0.1.4
+.venv-voces\Scripts\python prueba-concepto-voces\similitud_voces.py
 ```
 
-La primera instalación descarga PyTorch (varios cientos de MB). El análisis
-tarda menos de un minuto en un ordenador normal, sin tarjeta gráfica.
+En macOS o Linux, lo mismo con `.venv-voces/bin/python` y barras `/`.
+
+- El entorno virtual (`.venv-voces`) deja las librerías dentro del proyecto, sin
+  tocar el resto del ordenador. Está en `.gitignore`.
+- Resemblyzer se instala con `--no-deps` porque depende de `webrtcvad`, que en
+  Windows hay que compilar; `webrtcvad-wheels` es la misma librería ya compilada.
+- La primera instalación descarga PyTorch (unos cientos de MB). El análisis
+  tarda menos de un minuto en un ordenador normal, sin tarjeta gráfica.
+- El resultado se escribe en la consola y en la carpeta `resultados/`.
 
 ## Resultados principales
 
