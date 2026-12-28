@@ -1,18 +1,19 @@
 // =====================================================================
 // FICHA DE ACTOR O ACTRIZ DE DOBLAJE (actor-doblaje.html?id=...)
 // =====================================================================
-// Se organiza de lo más reconocible a lo más completo:
+// Se organiza así:
 //   1. Cabecera: retrato (iniciales), nombre y un panel con su
 //      trayectoria, sus películas y los actores a los que da voz.
-//   2. Personajes destacados: sus papeles más conocidos, con un
-//      fotograma de la película. Se muestra el PERSONAJE en grande,
-//      porque es lo que reconoce el público.
-//   3. Voz habitual de: a quién ha doblado más veces, sin contar la
-//      animación.
-//   3. Todos sus personajes: todas sus películas en una rejilla, justo
-//      después de los destacados. En las pruebas con usuarios, al estar
-//      al final y en un carrusel, parecía que no había más personajes.
-//   4. Escucha su voz y Voz habitual de.
+//   2. Personajes destacados: sus 4 papeles más conocidos, en tarjetas
+//      cuadradas con una imagen de la película.
+//   3. Más personajes: el resto, en una cuadrícula. Si ha doblado al
+//      mismo personaje en varias películas, sale una sola vez con todas.
+//   4. Escucha su voz: sus fragmentos de audio.
+//   5. Voz habitual de: a quién ha doblado más veces, sin la animación.
+//
+// Tras las pruebas con usuarios, todos sus personajes van justo después
+// de los destacados (antes estaban al final, en un carrusel, y parecía
+// que no había más).
 // =====================================================================
 
 import {
@@ -104,54 +105,6 @@ function htmlCabecera(actor) {
 }
 
 /**
- * Imagen de un personaje destacado. De momento es el póster de la
- * película (si no hay póster, poster() muestra un recuadro con el
- * título). Más adelante, si el personaje tiene una imagen propia, se
- * usará esa primero.
- */
-function htmlImagenPersonaje(t) {
-  return poster(t.poster_path, t.titulo);
-}
-
-/**
- * Personajes destacados: tarjetas horizontales con el fotograma arriba,
- * el personaje en grande y, debajo, el actor original o, si es de
- * animación, el título de la película.
- */
-function htmlDestacados(destacados, numPersonajes) {
-  if (destacados.length === 0) return '';
-
-  const tarjetas = destacados.map((t) => {
-    const detalle = !t.es_animacion && t.actor_original
-      ? escapar(t.actor_original)
-      : `${escapar(t.titulo)}${t.anio ? ` (${t.anio})` : ''}`;
-    // Si ha doblado al mismo personaje en varias películas, se indica
-    const veces = t.num_peliculas > 1 ? ` · ${t.num_peliculas} películas` : '';
-    return `
-      <li>
-        <a class="personaje-tarjeta" href="pelicula.html?id=${t.pelicula_id}">
-                    ${htmlImagenPersonaje(t)}
-          <span class="personaje-tarjeta__texto">
-            <span class="personaje-tarjeta__nombre">${escapar(t.personaje)}</span>
-            <span class="personaje-tarjeta__detalle">${detalle}${veces}</span>
-          </span>
-        </a>
-      </li>`;
-  }).join('');
-
-  return `
-    <section class="bloque">
-      <div class="seccion-cabecera">
-        <h2>Personajes destacados</h2>
-        ${numPersonajes > destacados.length
-          ? `<a href="#todos-personajes">Ver sus ${numPersonajes} personajes ↓</a>`
-          : ''}
-      </div>
-      <ul class="personajes">${tarjetas}</ul>
-    </section>`;
-}
-
-/**
  * "Voz habitual de": los actores originales a los que más veces ha
  * doblado (sin contar la animación), en filas con su foto, nombre y
  * número de películas. Si no hay foto, se muestran sus iniciales.
@@ -225,36 +178,90 @@ function htmlEscuchar(trabajos, nombre) {
     </section>`;
 }
 
+// Cuántos personajes van en "Personajes destacados"
+const NUM_DESTACADOS = 4;
+
+/** "Los Vengadores (2012)" */
+function tituloAnio(p) {
+  return `${escapar(p.titulo)}${p.anio ? ` (${p.anio})` : ''}`;
+}
+
 /**
- * Todos sus personajes, en una lista compacta con desplazamiento (sin
- * pósters: para eso ya están los destacados). Va justo después de los
- * destacados: en las pruebas con usuarios, cuando estaba al final y en
- * un carrusel, parecía que no había más personajes.
- * Solo se muestra si tiene más películas de las que ya aparecen en
- * "Personajes destacados".
+ * Fuera de la animación, a quién dobla; en animación, nada (el público
+ * reconoce al personaje, no al actor original).
  */
-function htmlFilmografia(trabajos, numDestacados) {
-  if (trabajos.length <= numDestacados) return '';
+function textoOriginal(p) {
+  return !p.es_animacion && p.actor_original ? `Voz de ${escapar(p.actor_original)}` : '';
+}
 
-  // De la película más reciente a la más antigua
-  const ordenados = [...trabajos].sort((a, b) => (b.anio || 0) - (a.anio || 0));
+/**
+ * Personajes destacados: tarjetas cuadradas con una imagen de la
+ * película (el fondo, o el póster si no hay fondo), el personaje en
+ * grande y, debajo, a quién dobla y en cuántas películas.
+ */
+function htmlDestacados(destacados) {
+  if (destacados.length === 0) return '';
 
-  const filas = ordenados.map((t) => {
-    // Fuera de la animación, también a quién dobla
-    const original = !t.es_animacion && t.actor_original ? ` · voz de ${escapar(t.actor_original)}` : '';
+  const tarjetas = destacados.map((p) => {
+    const imagen = p.fondo_path
+      ? `https://image.tmdb.org/t/p/w780${p.fondo_path}`
+      : (p.poster_path ? `https://image.tmdb.org/t/p/w500${p.poster_path}` : null);
+    const detalle = [
+      textoOriginal(p) || tituloAnio(p),
+      p.num_peliculas > 1 ? `${p.num_peliculas} películas` : (textoOriginal(p) ? tituloAnio(p) : ''),
+    ].filter(Boolean).join(' · ');
     return `
       <li>
-        <a class="lista-personajes__fila" href="pelicula.html?id=${t.pelicula_id}">
-          <span class="lista-personajes__personaje">${escapar(t.personaje)}</span>
-          <span class="lista-personajes__pelicula">${escapar(t.titulo)}${t.anio ? ` (${t.anio})` : ''}${original}</span>
+        <a class="destacada" href="pelicula.html?id=${p.pelicula_id}">
+          ${imagen ? `<img class="destacada__imagen" src="${escapar(imagen)}" alt="" loading="lazy">` : ''}
+          <span class="destacada__textos">
+            <span class="destacada__personaje">${escapar(p.personaje)}</span>
+            <span class="destacada__detalle">${detalle}</span>
+          </span>
         </a>
       </li>`;
   }).join('');
 
   return `
+    <section class="bloque">
+      <h2>Personajes destacados</h2>
+      <ul class="destacadas">${tarjetas}</ul>
+    </section>`;
+}
+
+/**
+ * El resto de sus personajes, en una cuadrícula de tarjetas con el
+ * póster pequeño. Cada personaje sale una vez, con todas las películas
+ * en las que le ha puesto voz.
+ * @param {Array} personajes - los que no están en los destacados
+ * @param {number} total - número total de personajes (para el título)
+ */
+function htmlMasPersonajes(personajes, total) {
+  if (personajes.length === 0) return '';
+
+  const tarjetas = personajes.map((p) => {
+    const peliculas = p.peliculas
+      .map((pel) => `<a href="pelicula.html?id=${pel.id}">${tituloAnio(pel)}</a>`)
+      .join(', ');
+    const original = textoOriginal(p);
+    return `
+      <li class="mini-personaje">
+        <a class="mini-personaje__poster" href="pelicula.html?id=${p.pelicula_id}" tabindex="-1" aria-hidden="true">
+          ${poster(p.poster_path, p.titulo, 'w185')}
+        </a>
+        <span class="mini-personaje__textos">
+          <span class="mini-personaje__nombre">${escapar(p.personaje)}</span>
+          ${original ? `<span class="mini-personaje__original">${original}</span>` : ''}
+          <span class="mini-personaje__peliculas">${peliculas}</span>
+        </span>
+      </li>`;
+  }).join('');
+
+  return `
     <section class="bloque" id="todos-personajes">
-      <h2>Todos sus personajes (${trabajos.length})</h2>
-      <ul class="lista-personajes" tabindex="0" aria-label="Todos sus personajes">${filas}</ul>
+      <h2>Más personajes <span class="titulo-numero">${personajes.length}</span></h2>
+      <p class="ficha__secundario">Ha puesto voz a ${total} personajes del catálogo. Estos son los demás, de los más conocidos a los menos.</p>
+      <ul class="mini-personajes">${tarjetas}</ul>
     </section>`;
 }
 
@@ -309,8 +316,8 @@ async function iniciar() {
 
     ficha.innerHTML =
       htmlCabecera(actor) +
-      htmlDestacados(actor.destacados, actor.trabajos.length) +
-      htmlFilmografia(actor.trabajos, actor.destacados.length) +
+      htmlDestacados(actor.personajes.slice(0, NUM_DESTACADOS)) +
+      htmlMasPersonajes(actor.personajes.slice(NUM_DESTACADOS), actor.personajes.length) +
       htmlEscuchar(actor.trabajos, actor.nombre) +
       htmlHabituales(actor.habituales);
 

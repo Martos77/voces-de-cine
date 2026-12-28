@@ -19,6 +19,7 @@
 // =====================================================================
 
 const db = require('../config/db');
+const { primeraSinVer } = require('../services/sagas');
 
 const PUNTOS = { voz: 3, actor: 2, director: 2, generos: 4 };
 
@@ -341,9 +342,32 @@ async function resultado(usuarioId, modo, elegidas, pasadas) {
     elegida: elegidas.includes(d.id),   // ¿es una de las que eligió?
   }));
 
-  return { principal: peliculas[0], otras: peliculas.slice(1) };
+  return empezarPorElPrincipio({ principal: peliculas[0], otras: peliculas.slice(1) }, usuarioId);
 }
 
 const MODOS = ['gustos', 'todas', 'sin-ver'];
+
+/**
+ * Si el match es una continuación (Dune: Parte tres) y el usuario no ha
+ * visto las partes anteriores, propone la primera que le falta y añade
+ * la saga para mostrarla. Se añadió tras las pruebas con usuarios.
+ * @param {{ principal, otras }} match
+ */
+async function empezarPorElPrincipio(match, usuarioId) {
+  const saga = await primeraSinVer(match.principal.id, usuarioId);
+  if (!saga) return match;
+
+  const [primera] = await datosCartas([saga.primera.id]);
+  const original = match.principal;
+  return {
+    principal: {
+      ...primera,
+      motivo: `Te ha salido ${original.titulo}, pero no has visto las partes anteriores: mejor empieza por esta`,
+      saga: saga.saga,
+    },
+    // La continuación pasa a las otras opciones (si no estaba ya)
+    otras: [original, ...match.otras.filter((p) => p.id !== primera.id)].slice(0, match.otras.length),
+  };
+}
 
 module.exports = { cartas, resultado, MODOS };

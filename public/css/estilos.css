@@ -3852,47 +3852,172 @@ html {
   color: var(--texto);
 }
 
-/* "Todos sus personajes" (ficha de la voz): lista compacta con desplazamiento */
-.lista-personajes {
-  max-height: 20rem;
-  overflow-y: auto;
+/* Ficha de la voz: "Personajes destacados" en tarjetas cuadradas con
+   una imagen de la película y el personaje encima */
+.destacadas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
   margin: 0;
-  padding: 0.25rem;
+  padding: 0;
   list-style: none;
-  border: 1px solid var(--borde);
-  border-radius: 1rem;
-  background: var(--superficie);
 }
 
-.lista-personajes__fila {
+.destacada {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.75rem;
-  padding: 0.6rem 0.85rem;
-  border-radius: 0.6rem;
+  align-items: flex-end;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: 1rem;
+  background: var(--superficie-alta);
   color: var(--texto);
   text-decoration: none;
 }
 
-.lista-personajes__fila:hover,
-.lista-personajes__fila:focus-visible {
-  background: rgba(165, 107, 238, 0.12);
+.destacada__imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
 }
 
-.lista-personajes li + li {
-  border-top: 1px solid var(--borde);
+/* Degradado oscuro abajo para que el texto se lea sobre la imagen */
+.destacada::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 9, 17, 0) 35%, rgba(9, 9, 17, 0.92) 100%);
 }
 
-.lista-personajes__personaje {
-  font-weight: 600;
+.destacada__textos {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem;
+}
+
+.destacada__personaje {
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.destacada__detalle {
+  color: var(--texto-claro);
+  font-size: 0.8125rem;
+}
+
+.destacada:hover .destacada__imagen,
+.destacada:focus-visible .destacada__imagen {
+  transform: scale(1.05);
+}
+
+.destacada:hover,
+.destacada:focus-visible {
+  border-color: var(--violeta);
+}
+
+/* "Más personajes": cuadrícula de tarjetas con el póster pequeño */
+.titulo-numero {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(165, 107, 238, 0.18);
   color: var(--violeta-claro);
+  font-size: 0.875rem;
+  vertical-align: middle;
 }
 
-.lista-personajes__pelicula {
-  color: var(--texto-suave);
-  font-size: 0.875rem;
+.mini-personajes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
+
+.mini-personaje {
+  display: flex;
+  gap: 0.85rem;
+  padding: 0.6rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.9rem;
+  background: var(--superficie);
+  transition: border-color 0.2s;
+}
+
+.mini-personaje:hover {
+  border-color: var(--violeta);
+}
+
+.mini-personaje__poster {
+  flex: none;
+  width: 3.75rem;
+}
+
+.mini-personaje__poster .poster {
+  border-radius: 0.5rem;
+  font-size: 0.55rem;
+}
+
+.mini-personaje__textos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  padding-top: 0.15rem;
+}
+
+.mini-personaje__nombre {
+  color: var(--violeta-claro);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mini-personaje__original {
+  color: var(--texto-suave);
+  font-size: 0.8125rem;
+}
+
+.mini-personaje__peliculas {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.mini-personaje__peliculas a {
+  color: var(--texto-claro);
+  text-decoration: none;
+}
+
+.mini-personaje__peliculas a:hover,
+.mini-personaje__peliculas a:focus-visible {
+  color: var(--violeta-claro);
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .destacadas {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .destacada__textos {
+    padding: 0.75rem;
+  }
+
+  .destacada__personaje {
+    font-size: 1rem;
+  }
+}
+
 
 /* Pista de Match: cuántas faltan para ver el resultado */
 .match-pista {
@@ -4354,4 +4479,66 @@ html {
    de resultados de Conexiones no se ocultaba al elegir un resultado. */
 [hidden] {
   display: none !important;
+}
+
+/* Perfil: resumen de "Tus gustos" con el botón para editarlos */
+.gustos-perfil {
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--borde);
+  border-radius: 1rem;
+  background: var(--superficie);
+}
+
+.gustos-perfil h2 {
+  margin-top: 0;
+}
+
+.gustos-resumen {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+}
+
+.gustos-resumen div {
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  gap: 1rem;
+}
+
+.gustos-resumen dt {
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+}
+
+.gustos-resumen dd {
+  margin: 0;
+  color: var(--texto);
+}
+
+@media (max-width: 720px) {
+  .gustos-resumen div {
+    grid-template-columns: 1fr;
+    gap: 0.1rem;
+  }
+}
+
+/* Match: la saga, cuando se propone la primera parte que falta por ver */
+.match-resultado__saga {
+  margin: 0 0 1.25rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.match-resultado__saga span:first-child {
+  color: var(--texto);
+  font-weight: 600;
+}
+
+.match-resultado__saga strong {
+  color: var(--violeta-claro);
+}
+
+.match-resultado__saga a {
+  color: var(--texto-claro);
 }

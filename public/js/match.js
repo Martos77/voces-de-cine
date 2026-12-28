@@ -495,6 +495,21 @@ function htmlTira(titulo, ids, destacada) {
 }
 
 /**
+ * La saga, en orden, cuando el match es la primera parte que falta por
+ * ver: "Dune (2021) → Dune: Parte dos (2024) → Dune: Parte tres (2026)".
+ * Las vistas llevan ✓ y la propuesta va resaltada.
+ */
+function htmlSaga(saga, actual) {
+  const partes = saga.map((p) => {
+    const texto = `${p.vista ? '✓ ' : ''}${escapar(p.titulo)} (${p.anio})`;
+    return p.id === actual
+      ? `<strong>${texto}</strong>`
+      : `<a href="pelicula.html?id=${p.id}">${texto}</a>`;
+  });
+  return `<p class="match-resultado__saga"><span>La saga:</span> ${partes.join(' <span aria-hidden="true">→</span> ')}</p>`;
+}
+
+/**
  * Pantalla "¡Es un match!": la película principal, en grande, con su
  * motivo y sus botones; debajo, la ronda y otras que también encajan.
  */
@@ -513,6 +528,7 @@ function htmlResultado(p, otras) {
         ${p.generos ? `<ul class="carta__generos">${p.generos.split(', ').map((g) => `<li>${escapar(g)}</li>`).join('')}</ul>` : ''}
         ${p.elegida ? '<p class="match-resultado__elegida">♥ Es una de las que te apetecían</p>' : ''}
         <p class="match-resultado__motivo">${escapar(p.motivo)}.</p>
+        ${p.saga ? htmlSaga(p.saga, p.id) : ''}
         <div class="match-final__acciones">
           <button type="button" class="boton boton--grande" id="guardar-pendiente">Guardar en pendientes</button>
           <a class="boton boton--secundario boton--grande" href="pelicula.html?id=${p.id}">Ver ficha</a>

@@ -34,6 +34,7 @@
 // =====================================================================
 
 const db = require('../config/db');
+const { primeraSinVer } = require('../services/sagas');
 
 // Cuántas películas se recomiendan como máximo
 const LIMITE = 12;
@@ -350,6 +351,20 @@ async function obtener(usuarioId) {
   const elegidas = ordenadas.slice(0, LIMITE);
 
   const motivoDe = new Map(elegidas.map((c) => [c.id, c.texto]));
+
+  // Sagas: si una recomendada es una continuación y no ha visto las partes
+  // anteriores, se recomienda la primera que le falta (sin repetir)
+  for (let i = 0; i < elegidas.length; i++) {
+    const saga = await primeraSinVer(elegidas[i].id, usuarioId);
+    if (!saga) continue;
+    if (elegidas.some((c) => c.id === saga.primera.id)) {
+      elegidas.splice(i, 1);   // la primera parte ya estaba: se quita la continuación
+      i--;
+      continue;
+    }
+    motivoDe.set(saga.primera.id, `${motivoDe.get(elegidas[i].id)} · Es la primera de su saga que te falta por ver`);
+    elegidas[i] = { ...elegidas[i], id: saga.primera.id };
+  }
 
   // Si faltan, se completa con populares
   const ids = elegidas.map((c) => c.id);

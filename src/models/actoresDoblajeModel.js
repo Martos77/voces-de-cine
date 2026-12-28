@@ -62,18 +62,22 @@ function mismoPersonaje(a, b) {
  * Junta los personajes que se repiten en varias películas (por ejemplo,
  * Tony Stark en las tres de Iron Man). Se queda con el primero de cada
  * uno (el más relevante, porque la lista ya viene ordenada) y le añade
- * num_peliculas: en cuántas películas le ha puesto voz.
+ * num_peliculas (en cuántas películas le ha puesto voz) y peliculas
+ * (todas ellas, de la más reciente a la más antigua).
  */
 function agruparPersonajes(trabajos) {
   const grupos = [];
   for (const trabajo of trabajos) {
+    const pelicula = { id: trabajo.pelicula_id, titulo: trabajo.titulo, anio: trabajo.anio };
     const grupo = grupos.find((g) => mismoPersonaje(g, trabajo));
     if (grupo) {
       grupo.num_peliculas++;
+      grupo.peliculas.push(pelicula);
     } else {
-      grupos.push({ ...trabajo, num_peliculas: 1 });
+      grupos.push({ ...trabajo, num_peliculas: 1, peliculas: [pelicula] });
     }
   }
+  for (const g of grupos) g.peliculas.sort((a, b) => (b.anio || 0) - (a.anio || 0));
   return grupos;
 }
 
@@ -84,6 +88,8 @@ function agruparPersonajes(trabajos) {
  *   - destacados: sus personajes más relevantes (los NUM_DESTACADOS primeros)
  *   - habituales: los actores originales a los que más ha doblado,
  *                 sin contar las películas de animación
+ *   - personajes: todos sus personajes, del más relevante al menos, cada
+ *                 uno una sola vez con todas sus películas
  *   - trabajos:   toda su filmografía, de la más reciente a la más antigua
  */
 async function obtenerPorId(id) {
@@ -139,9 +145,12 @@ async function obtenerPorId(id) {
 
     // 4. Personajes destacados: los más relevantes según ordenarPorRelevancia().
   //    Cada personaje sale una sola vez, aunque lo haya doblado en varias películas
-  const destacados = agruparPersonajes(ordenarPorRelevancia(trabajos)).slice(0, NUM_DESTACADOS);
+  //    (la ficha ya no los muestra, pero los usa "Una voz, muchos personajes"
+  //    de la página de inicio)
+  const personajes = agruparPersonajes(ordenarPorRelevancia(trabajos));
+  const destacados = personajes.slice(0, NUM_DESTACADOS);
 
-  return { ...actor, destacados, habituales, trabajos };
+  return { ...actor, destacados, personajes, habituales, trabajos };
 }
 
 // ---------------------------------------------------------------------

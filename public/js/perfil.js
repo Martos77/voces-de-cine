@@ -4,7 +4,9 @@
 // Solo para usuarios con sesión: si no hay sesión, lleva a entrar.html.
 // Muestra, de arriba abajo:
 //   1. Cabecera: inicial, nombre, correo y fecha de alta.
-//   2. Recomendado para ti: películas recomendadas y por qué.
+//   2. Tus gustos: lo que respondió en el cuestionario, con un botón
+//      para cambiarlo (gustos.html?desde=perfil).
+//   3. Recomendado para ti: películas recomendadas y por qué.
 //   3. Listas: favoritas, pendientes, vistas (con su valoración) y voces
 //      favoritas. Todas salen de una sola petición a la API.
 //   4. "Tus datos": formulario para cambiar nombre, correo o contraseña.
@@ -40,6 +42,36 @@ function htmlCabecera(usuario) {
         <p class="ficha__secundario">${escapar(usuario.email)} · En Voces de Cine desde ${escapar(alta)}</p>
       </div>
     </header>`;
+}
+
+/**
+ * "Tus gustos": un resumen de lo que respondió en el cuestionario y un
+ * botón para cambiarlo. Si no lo ha respondido, una invitación a hacerlo.
+ * @param {{ generosSi, generosNo, peliculas, actores }} gustos
+ */
+function htmlGustos(gustos) {
+  const nombres = (lista, campo = 'nombre') => lista.map((e) => escapar(e[campo])).join(', ');
+  const filas = [
+    ['Géneros que te gustan', nombres(gustos.generosSi)],
+    ['Géneros que no te gustan', nombres(gustos.generosNo)],
+    ['Películas favoritas', nombres(gustos.peliculas, 'titulo')],
+    ['Actores y actrices', nombres(gustos.actores)],
+  ].filter(([, valor]) => valor);
+
+  const contenido = filas.length > 0
+    ? `<dl class="gustos-resumen">
+         ${filas.map(([titulo, valor]) => `<div><dt>${titulo}</dt><dd>${valor}</dd></div>`).join('')}
+       </dl>
+       <a class="boton boton--secundario" href="gustos.html?desde=perfil">Editar tus gustos</a>`
+    : `<p class="ficha__secundario">Todavía no nos has contado qué te gusta. Son cuatro preguntas
+         y mejoran mucho las recomendaciones.</p>
+       <a class="boton" href="gustos.html?desde=perfil">Cuéntanos tus gustos</a>`;
+
+  return `
+    <section class="bloque gustos-perfil" aria-labelledby="titulo-gustos">
+      <h2 id="titulo-gustos">Tus gustos</h2>
+      ${contenido}
+    </section>`;
 }
 
 /**
@@ -105,7 +137,7 @@ function htmlRecomendaciones(peliculas, numVoces) {
   const lista = base.length > 1 ? `${base.slice(0, -1).join(', ')} y ${base.at(-1)}` : base[0];
   const enlaceGustos = '<a href="gustos.html?desde=perfil">Cuéntanos tus gustos</a>';
   const explicacion = base.length > 0
-    ? `Calculadas a partir de tus gustos y de ${lista}: sus géneros, sus actores y sus voces. ¿Quieres cambiarlos? <a href="gustos.html?desde=perfil">Edita tus gustos</a>.`
+    ? `Calculadas a partir de tus gustos y de ${lista}: sus géneros, sus actores y sus voces.`
     : `${enlaceGustos}, marca películas como favoritas o guarda voces favoritas y aquí verás recomendaciones hechas para ti.`;
 
   return `
@@ -250,7 +282,10 @@ async function iniciar() {
   }
 
   try {
-    const { usuario, peliculas, voces } = await pedirApi('/api/usuario/perfil');
+    const [{ usuario, peliculas, voces }, gustos] = await Promise.all([
+      pedirApi('/api/usuario/perfil'),
+      pedirApi('/api/usuario/gustos'),
+    ]);
 
     // Repartimos las películas en sus listas con filter()
     const favoritas = peliculas.filter((p) => p.favorita);
@@ -259,6 +294,7 @@ async function iniciar() {
 
     perfil.innerHTML =
       htmlCabecera(usuario) +
+      htmlGustos(gustos) +
       htmlRecomendaciones(peliculas, voces.length) +
       htmlListaPeliculas('Favoritas', favoritas,
         'Todavía no tienes películas favoritas. Pulsa «Favorita» en la ficha de una película.') +
