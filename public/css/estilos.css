@@ -3828,3 +3828,81 @@ html {
     scroll-behavior: auto;
   }
 }
+/* =====================================================================
+   CAMBIOS A PARTIR DE LAS PRUEBAS CON USUARIOS (entrega final)
+   ===================================================================== */
+
+/* Motivo de una recomendación: en un recuadro, con "Por qué:" delante,
+   para que se entienda que explica la recomendación */
+.motivo {
+  display: block;
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.5rem;
+  background: rgba(165, 107, 238, 0.12);
+  color: var(--violeta-claro);
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.motivo__etiqueta {
+  font-weight: 700;
+  color: var(--texto);
+}
+
+/* Nombre del personaje en "Todos sus personajes" (ficha de la voz) */
+.tarjeta__personaje {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--violeta-claro);
+  font-weight: 600;
+}
+
+/* Pista de Match: cuántas faltan para ver el resultado */
+.match-pista {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  color: var(--violeta-claro);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+/* "Ver mi match ya": ahora es un botón principal (violeta, texto oscuro) */
+.match-extra #ya {
+  background: var(--violeta);
+  border-color: var(--violeta);
+  color: var(--fondo);
+}
+
+/* Lupa de la cabecera: lleva al buscador del catálogo */
+.cabecera__buscar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: var(--texto-suave);
+}
+
+.cabecera__buscar:hover,
+.cabecera__buscar:focus-visible {
+  color: var(--texto);
+  background: rgba(165, 107, 238, 0.15);
+}
+
+.cabecera__buscar svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Match: diferencia con las recomendaciones */
+.match-portada__nota {
+  max-width: 34rem;
+  margin: -0.75rem auto 1.75rem;
+  color: var(--texto-suave);
+  font-size: 0.875rem;
+  text-align: center;
+}

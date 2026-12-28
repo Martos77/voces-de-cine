@@ -43,8 +43,14 @@
 
       <h1 class="match-portada__titulo">Match</h1>
       <p class="match-portada__texto" id="portada-texto">
-        Pasa películas hasta encontrar 20 que te apetezcan y te diremos cuál
-        encaja mejor con todas: por sus voces, sus actores, su director y su género.
+        ¿No sabes qué ver hoy? Elige entre varias películas las que te apetecen
+        (con 5 ya vale) y te diremos cuál encaja mejor con todas: por sus voces,
+        sus actores, su director y su género.
+      </p>
+      <!-- En las pruebas con usuarios, Match y las recomendaciones parecían lo mismo -->
+      <p class="match-portada__nota">
+        A diferencia de las recomendaciones de la página de inicio, que tienen en cuenta
+        todo tu perfil, Match te propone una sola película para ver ahora.
       </p>
 
       <!-- Cómo funciona: los tres botones de la ronda -->
@@ -101,9 +107,11 @@
 
       <div class="match-extra">
         <button type="button" class="boton boton--secundario boton--pequeno" id="deshacer" disabled>Deshacer</button>
-        <button type="button" class="boton boton--secundario boton--pequeno" id="ya" hidden>Ver mi match ya</button>
+        <button type="button" class="boton boton--pequeno" id="ya" hidden>Ver mi match ya</button>
         <a class="boton boton--secundario boton--pequeno" href="index.html" id="saltar" hidden>Saltar por ahora</a>
       </div>
+      <!-- Cuándo se puede ver el resultado (match.js pone el texto) -->
+      <p class="match-pista" id="pista" aria-live="polite"></p>
       <p class="match-ayuda">También con el teclado: <kbd>←</kbd> <kbd>↑</kbd> <kbd>→</kbd> y <kbd>Z</kbd> para deshacer.</p>
     </section>
 

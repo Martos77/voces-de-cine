@@ -9,12 +9,15 @@
 //      porque es lo que reconoce el público.
 //   3. Voz habitual de: a quién ha doblado más veces, sin contar la
 //      animación.
-//   4. Filmografía: todas sus películas en un carrusel horizontal.
+//   3. Todos sus personajes: todas sus películas en una rejilla, justo
+//      después de los destacados. En las pruebas con usuarios, al estar
+//      al final y en un carrusel, parecía que no había más personajes.
+//   4. Escucha su voz y Voz habitual de.
 // =====================================================================
 
 import {
   pedirApi, enviarApi, escapar, poster, tarjetaPelicula, parametroUrl, mostrarError,
-  htmlCarrusel, activarCarruseles, iniciales, botonOnda, activarAudios,
+  iniciales, botonOnda, activarAudios,
 } from './comun.js';
 import { obtenerUsuario, enlaceEntrar } from './sesion.js';
 
@@ -115,7 +118,7 @@ function htmlImagenPersonaje(t) {
  * el personaje en grande y, debajo, el actor original o, si es de
  * animación, el título de la película.
  */
-function htmlDestacados(destacados) {
+function htmlDestacados(destacados, numPersonajes) {
   if (destacados.length === 0) return '';
 
   const tarjetas = destacados.map((t) => {
@@ -138,7 +141,12 @@ function htmlDestacados(destacados) {
 
   return `
     <section class="bloque">
-      <h2>Personajes destacados</h2>
+      <div class="seccion-cabecera">
+        <h2>Personajes destacados</h2>
+        ${numPersonajes > destacados.length
+          ? `<a href="#todos-personajes">Ver sus ${numPersonajes} personajes ↓</a>`
+          : ''}
+      </div>
       <ul class="personajes">${tarjetas}</ul>
     </section>`;
 }
@@ -218,21 +226,23 @@ function htmlEscuchar(trabajos, nombre) {
 }
 
 /**
- * Filmografía completa en un carrusel. Solo se muestra si tiene más
- * películas de las que ya aparecen en "Personajes destacados".
+ * Todos sus personajes, en una rejilla (antes era un carrusel al final
+ * de la ficha). Solo se muestra si tiene más películas de las que ya
+ * aparecen en "Personajes destacados".
  */
 function htmlFilmografia(trabajos, numDestacados) {
   if (trabajos.length <= numDestacados) return '';
 
   // tarjetaPelicula usa el campo "id"; aquí la película viene como "pelicula_id"
   const tarjetas = trabajos
-    .map((t) => tarjetaPelicula({ ...t, id: t.pelicula_id }, `Voz de ${escapar(t.personaje)}`))
+    .map((t) => tarjetaPelicula({ ...t, id: t.pelicula_id },
+      `<span class="tarjeta__personaje">${escapar(t.personaje)}</span>`))
     .join('');
 
   return `
-    <section class="bloque">
-      <h2>Filmografía</h2>
-      ${htmlCarrusel(tarjetas, 'Filmografía')}
+    <section class="bloque" id="todos-personajes">
+      <h2>Todos sus personajes (${trabajos.length})</h2>
+      <ul class="rejilla rejilla--catalogo">${tarjetas}</ul>
     </section>`;
 }
 
@@ -287,13 +297,10 @@ async function iniciar() {
 
     ficha.innerHTML =
       htmlCabecera(actor) +
-      htmlDestacados(actor.destacados) +
+      htmlDestacados(actor.destacados, actor.trabajos.length) +
+      htmlFilmografia(actor.trabajos, actor.destacados.length) +
       htmlEscuchar(actor.trabajos, actor.nombre) +
-      htmlHabituales(actor.habituales) +
-      htmlFilmografia(actor.trabajos, actor.destacados.length);
-
-    // Las flechas del carrusel necesitan que ya exista su HTML
-    activarCarruseles(ficha);
+      htmlHabituales(actor.habituales);
 
     activarAudios(ficha);
 

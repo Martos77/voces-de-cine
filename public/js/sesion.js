@@ -34,6 +34,14 @@ export function enlaceEntrar() {
   return `entrar.html?volver=${encodeURIComponent(actual)}`;
 }
 
+// Lupa para buscar películas desde cualquier página. En las pruebas con
+// usuarios, desde una ficha había que volver atrás para encontrar el buscador.
+const BUSCAR = `
+  <a class="cabecera__buscar" href="catalogo.html#texto" title="Buscar películas" aria-label="Buscar películas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+  </a>`;
+
 /**
  * Rellena el hueco de la sesión en la cabecera (<div id="sesion">).
  */
@@ -44,11 +52,11 @@ async function pintarSesion() {
   const usuario = await obtenerUsuario();
 
   if (!usuario) {
-    hueco.innerHTML = `<a class="boton boton--secundario boton--pequeno" href="${enlaceEntrar()}">Entrar</a>`;
+    hueco.innerHTML = `${BUSCAR}<a class="boton boton--secundario boton--pequeno" href="${enlaceEntrar()}">Entrar</a>`;
     return;
   }
 
-  hueco.innerHTML = `
+  hueco.innerHTML = `${BUSCAR}
     <a class="sesion__usuario" href="perfil.html" title="Mi perfil">
       <span class="sesion__inicial" aria-hidden="true">${escapar(iniciales(usuario.nombre)[0])}</span>
       <span class="sesion__nombre">${escapar(usuario.nombre)}</span>

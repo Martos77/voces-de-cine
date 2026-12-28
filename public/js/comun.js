@@ -197,7 +197,10 @@ export function tarjetaVoz(voz) {
  * @param {object} pelicula - con id, titulo, anio, poster_path y motivo
  */
 export function tarjetaRecomendada(pelicula) {
-  return tarjetaPelicula(pelicula, `<span class="motivo">${escapar(pelicula.motivo)}</span>`);
+  // "Por qué:" delante del motivo: en las pruebas con usuarios no
+  // siempre se entendía que ese texto explicaba la recomendación
+  return tarjetaPelicula(pelicula,
+    `<span class="motivo"><span class="motivo__etiqueta">Por qué:</span> ${escapar(pelicula.motivo)}</span>`);
 }
 
 

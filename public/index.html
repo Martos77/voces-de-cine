@@ -46,7 +46,8 @@
       <p class="portada-inicio__antetitulo">Descubre el cine de otra forma</p>
       <h1>¿Te suena esta voz?</h1>
       <p class="portada-inicio__texto">
-        Descubre qué personajes comparten voz y encuentra películas que no conocías.
+        Elige un personaje, descubre quién le pone voz en castellano y sigue esa voz
+        hasta películas que no conocías.
       </p>
       <div class="portada-inicio__acciones">
         <a class="boton" href="voces.html">
@@ -59,6 +60,25 @@
 
   <main class="contenedor contenedor--inicio">
     <!-- Cómo funciona: tres pasos que explican la idea de la plataforma -->
+    <!-- Recomendado para ti: solo con la sesión iniciada.
+         Está oculta (hidden) hasta que inicio.js sepa quién es el usuario -->
+    <section aria-labelledby="titulo-recomendadas" id="seccion-recomendadas" hidden>
+      <div class="seccion-cabecera">
+        <h2 id="titulo-recomendadas">Recomendado para ti</h2>
+        <a href="perfil.html">Ir a tu perfil →</a>
+      </div>
+      <p class="ficha__secundario">
+        Películas elegidas según las voces, los actores y los géneros de las que te gustan.
+        Debajo de cada una verás por qué te la recomendamos.
+      </p>
+      <p class="ficha__secundario" id="aviso-recomendadas" hidden>
+        <a href="match.html?ronda=gustos">Cuéntanos tus gustos</a>, marca películas
+        como favoritas o valóralas y aquí verás recomendaciones según sus voces,
+        sus actores y sus géneros. Mientras, te dejamos las más populares.
+      </p>
+      <!-- Aquí inicio.js pondrá el carrusel -->
+      <div id="recomendadas"></div>
+    </section>
     <section class="pasos" aria-labelledby="titulo-pasos">
       <h2 id="titulo-pasos">Cómo funciona</h2>
       <ol class="pasos__lista">
@@ -114,21 +134,6 @@
       <ul id="para-explorar" class="rejilla rejilla--catalogo">
         <li class="resumen">Cargando…</li>
       </ul>
-    </section>
-    <!-- Recomendado para ti: solo con la sesión iniciada.
-         Está oculta (hidden) hasta que inicio.js sepa quién es el usuario -->
-    <section aria-labelledby="titulo-recomendadas" id="seccion-recomendadas" hidden>
-      <div class="seccion-cabecera">
-        <h2 id="titulo-recomendadas">Recomendado para ti</h2>
-        <a href="perfil.html">Ir a tu perfil →</a>
-      </div>
-      <p class="ficha__secundario" id="aviso-recomendadas" hidden>
-        <a href="match.html?ronda=gustos">Cuéntanos tus gustos</a>, marca películas
-        como favoritas o valóralas y aquí verás recomendaciones según sus voces,
-        sus actores y sus géneros. Mientras, te dejamos las más populares.
-      </p>
-      <!-- Aquí inicio.js pondrá el carrusel -->
-      <div id="recomendadas"></div>
     </section>
     <!-- Una voz, muchos personajes: un profesional elegido al azar y
          varios de los personajes a los que ha puesto voz -->

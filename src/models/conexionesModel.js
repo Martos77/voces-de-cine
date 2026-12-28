@@ -206,7 +206,21 @@ async function buscar(texto) {
 
   const [[voces], [actores], [peliculas], [personajes]] = await Promise.all([
     db.query(
-      `SELECT ad.id, ad.nombre FROM actores_doblaje ad
+      // Junto a cada voz, su personaje más conocido y su número de
+      // películas, para distinguir a dos profesionales con nombres
+      // parecidos (por ejemplo, Rafael Calvo y Rafael Calvo Suárez)
+      `SELECT ad.id, ad.nombre,
+              (SELECT CONCAT(pe.nombre, ' en ', p.titulo)
+                 FROM doblajes d
+                 JOIN personajes pe ON pe.id = d.personaje_id
+                 JOIN peliculas p   ON p.id = pe.pelicula_id
+                WHERE d.actor_doblaje_id = ad.id
+                ORDER BY pe.orden <= 3 DESC, p.popularidad DESC
+                LIMIT 1) AS conocido,
+              (SELECT COUNT(DISTINCT pe.pelicula_id)
+                 FROM doblajes d JOIN personajes pe ON pe.id = d.personaje_id
+                WHERE d.actor_doblaje_id = ad.id) AS num_peliculas
+         FROM actores_doblaje ad
         WHERE ad.nombre LIKE ? ORDER BY ad.nombre LIMIT ?`,
       [patron, MAX_POR_TIPO]
     ),
@@ -233,7 +247,12 @@ async function buscar(texto) {
   ]);
 
   return [
-    ...voces.map((v) => ({ tipo: 'voz', marca: 'voz', id: v.id, nombre: v.nombre, detalle: 'Voz en castellano' })),
+    ...voces.map((v) => ({
+      tipo: 'voz', marca: 'voz', id: v.id, nombre: v.nombre,
+      detalle: v.conocido
+        ? `Voz de ${v.conocido} · ${v.num_peliculas === 1 ? '1 película' : `${v.num_peliculas} películas`}`
+        : 'Voz en castellano',
+    })),
     ...actores.map((a) => ({ tipo: 'actor', marca: 'actor', id: a.id, nombre: a.nombre, detalle: 'Actor o actriz original' })),
     ...peliculas.map((p) => ({ tipo: 'pelicula', marca: 'pelicula', id: p.id, nombre: p.nombre, detalle: p.anio ? `Película (${p.anio})` : 'Película' })),
     ...personajes.map((p) => ({ tipo: 'pelicula', marca: 'personaje', id: p.id, nombre: p.nombre, detalle: `Personaje de ${p.titulo}` })),

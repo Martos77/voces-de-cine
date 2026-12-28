@@ -49,7 +49,9 @@ const RONDAS = {
     progreso: (n) => `${n} de ${OBJETIVO} que te apetecen`,
     acciones: {
       izquierda: { texto: 'Paso', icono: '✕', cambios: { interes: false }, cuenta: false, pasa: true },
-      arriba: { texto: 'La he visto', icono: '✓', cambios: { vista: true }, cuenta: false },
+      // pasa: true → tampoco sale como resultado (en las pruebas con usuarios,
+      // en el modo «todas» el match podía ser una película marcada como vista)
+      arriba: { texto: 'La he visto', icono: '✓', cambios: { vista: true }, cuenta: false, pasa: true },
       derecha: { texto: 'Me apetece', icono: '♥', cambios: { interes: true }, cuenta: true, elige: true },
     },
   },
@@ -231,6 +233,14 @@ function actualizarProgreso() {
   document.getElementById('deshacer').disabled = ronda.historial.length === 0;
   // "Ver mi match ya": solo en Match y a partir de 5 "me apetece"
   document.getElementById('ya').hidden = ronda.tipo !== 'match' || ronda.elegidas.length < MINIMO_PARA_MATCH;
+
+  // Pista de cuándo llega el resultado (en las pruebas con usuarios
+  // no se sabía cuándo aparecía el match)
+  const faltan = MINIMO_PARA_MATCH - ronda.elegidas.length;
+  document.getElementById('pista').textContent = ronda.tipo !== 'match' ? ''
+    : faltan > 0
+      ? `Elige ${faltan === 1 ? '1 película más' : `${faltan} películas más`} que te apetezca${faltan === 1 ? '' : 'n'} y podrás ver tu match.`
+      : `Ya puedes ver tu match, o seguir eligiendo hasta ${OBJETIVO} para afinarlo.`;
 }
 
 // --- Responder una carta -------------------------------------------------

@@ -168,6 +168,11 @@ function htmlRepartoDoblaje(conVoz, sinVoz) {
       <a href="index.html#explorar">Prueba con alguna de las que tienen el reparto completo</a>.</p>`;
   }
 
+  // Los personajes con audio van primero, para que se vean sin pasar página
+  // (sort es estable: el resto mantiene el orden del reparto)
+  conVoz = [...conVoz].sort((a, b) =>
+    Number(Boolean(b.audio_castellano || b.audio_original)) - Number(Boolean(a.audio_castellano || a.audio_original)));
+
   // Cada lado es una "celda": el enlace a la persona y, si hay
   // fragmento de audio, su botón de onda (fuera del enlace: un botón
   // no puede ir dentro de un enlace)
@@ -202,6 +207,13 @@ function htmlRepartoDoblaje(conVoz, sinVoz) {
        </div>`
     : '';
 
+  // Cuántos personajes tienen fragmentos de audio (en las pruebas con
+  // usuarios no quedaba claro que solo algunos los tienen)
+  const numAudios = conVoz.filter((r) => r.audio_castellano || r.audio_original).length;
+  const avisoAudio = numAudios > 0
+    ? `<p class="ficha__secundario"><span aria-hidden="true">🎧</span> ${numAudios === 1 ? '1 personaje tiene' : `${numAudios} personajes tienen`} fragmentos de audio: pulsa la onda gris para la voz original y la violeta para la voz en castellano.</p>`
+    : '';
+
   const nota = sinVoz > 0
     ? `<p class="ficha__secundario">Hay ${sinVoz === 1 ? '1 personaje más' : `${sinVoz} personajes más`} sin voz registrada. Puedes verlos en «Reparto original».</p>`
     : '';
@@ -211,6 +223,7 @@ function htmlRepartoDoblaje(conVoz, sinVoz) {
       <h2>Reparto de doblaje (castellano)</h2>
       ${controles}
     </div>
+    ${avisoAudio}
     <ol class="reparto reparto--doble" id="lista-doblaje">${filas}</ol>
     ${nota}`;
 }
