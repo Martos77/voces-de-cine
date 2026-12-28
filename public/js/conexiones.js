@@ -47,12 +47,23 @@ let simulacion = null;
  * @param {boolean} guardar - si se añade a la historia del navegador
  *        (así el botón "Atrás" vuelve al grafo anterior)
  */
-async function cargar(tipo, id, guardar = true) {
+// Nombre de cada tipo de centro, para el texto de "Estás viendo..."
+const NOMBRE_TIPO = { voz: 'la voz', pelicula: 'la película', actor: 'el actor o actriz' };
+
+/**
+ * @param {boolean} [ejemplo] - true si es el centro que se pone por defecto
+ */
+async function cargar(tipo, id, guardar = true, ejemplo = false) {
   contenedor.innerHTML = '<p class="resumen">Cargando…</p>';
   try {
     const grafo = await pedirApi(`/api/conexiones?tipo=${encodeURIComponent(tipo)}&id=${encodeURIComponent(id)}`);
     if (guardar) history.pushState({ tipo, id }, '', `?tipo=${tipo}&id=${id}`);
     document.title = `Conexiones de ${grafo.centro.nombre} · Voces de Cine`;
+    const centroActual = document.getElementById('centro-actual');
+    centroActual.innerHTML = ejemplo
+      ? `<strong>Ejemplo:</strong> conexiones de ${NOMBRE_TIPO[tipo]} <strong>${escapar(grafo.centro.nombre)}</strong>.
+         Busca una voz, una película, un actor o un personaje para cambiarlo.`
+      : `Estás viendo las conexiones de ${NOMBRE_TIPO[tipo]} <strong>${escapar(grafo.centro.nombre)}</strong>.`;
     dibujar(grafo);
   } catch (error) {
     mostrarError(contenedor, error.message);
@@ -410,13 +421,26 @@ function explorar(nodo) {
 const formulario = document.getElementById('buscar');
 const resultados = document.getElementById('resultados');
 
-formulario.addEventListener('submit', async (evento) => {
-  evento.preventDefault();
+let encontrados = [];        // resultados de la última búsqueda
+let temporizador = null;
+let ultimaBusqueda = '';
+
+/**
+ * Busca mientras se escribe y muestra los resultados debajo.
+ */
+async function buscarConexiones() {
   const texto = document.getElementById('texto').value.trim();
-  if (texto.length < 2) return;
+  ultimaBusqueda = texto;
+  if (texto.length < 2) {
+    encontrados = [];
+    resultados.hidden = true;
+    return;
+  }
 
   try {
-    const encontrados = await pedirApi(`/api/conexiones/buscar?texto=${encodeURIComponent(texto)}`);
+    const lista = await pedirApi(`/api/conexiones/buscar?texto=${encodeURIComponent(texto)}`);
+    if (texto !== ultimaBusqueda) return;   // ya se ha escrito otra cosa
+    encontrados = lista;
     resultados.hidden = false;
     resultados.innerHTML = encontrados.length === 0
       ? '<li class="resumen">No hay ninguna voz, actor, película ni personaje con ese nombre.</li>'
@@ -431,6 +455,24 @@ formulario.addEventListener('submit', async (evento) => {
   } catch (error) {
     mostrarError(resultados, error.message);
   }
+}
+
+document.getElementById('texto').addEventListener('input', () => {
+  clearTimeout(temporizador);
+  temporizador = setTimeout(buscarConexiones, 250);
+});
+
+// Intro (o "Buscar"): abre directamente el primer resultado. En las
+// pruebas con usuarios, Intro solo mostraba la lista y el grafo seguía
+// con la voz de ejemplo, así que parecía que no había cambiado nada.
+formulario.addEventListener('submit', async (evento) => {
+  evento.preventDefault();
+  clearTimeout(temporizador);
+  await buscarConexiones();
+  const [primero] = encontrados;
+  if (!primero) return;
+  resultados.hidden = true;
+  cargar(primero.tipo, primero.id);
 });
 
 resultados.addEventListener('click', (evento) => {
@@ -451,8 +493,9 @@ async function iniciar() {
   let tipo = parametroUrl('tipo');
   let id = parametroUrl('id');
 
-  // Sin parámetros, empezamos por la voz con más películas
-  if (!tipo || !id) {
+  // Sin parámetros, empezamos por la voz con más películas (como ejemplo)
+  const ejemplo = !tipo || !id;
+  if (ejemplo) {
     try {
       const [primera] = await pedirApi('/api/actores-doblaje');
       if (!primera) {
@@ -468,7 +511,7 @@ async function iniciar() {
   }
 
   history.replaceState({ tipo, id }, '', `?tipo=${tipo}&id=${id}`);
-  cargar(tipo, id, false);
+  cargar(tipo, id, false, ejemplo);
 }
 
 iniciar();

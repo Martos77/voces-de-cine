@@ -221,8 +221,12 @@ async function buscar(texto) {
                  FROM doblajes d JOIN personajes pe ON pe.id = d.personaje_id
                 WHERE d.actor_doblaje_id = ad.id) AS num_peliculas
          FROM actores_doblaje ad
-        WHERE ad.nombre LIKE ? ORDER BY ad.nombre LIMIT ?`,
-      [patron, MAX_POR_TIPO]
+        WHERE ad.nombre LIKE ?
+        -- Primero el nombre exacto, luego los que empiezan así y, después,
+        -- los que tienen más películas (Intro abre el primero)
+        ORDER BY ad.nombre = ? DESC, ad.nombre LIKE ? DESC, num_peliculas DESC, ad.nombre
+        LIMIT ?`,
+      [patron, texto, `${texto}%`, MAX_POR_TIPO]
     ),
     db.query(
       `SELECT ao.id, ao.nombre FROM actores_originales ao

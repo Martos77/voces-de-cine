@@ -14,6 +14,8 @@
 //   PUT    /api/usuario/datos      → cambiar nombre, correo o contraseña
 //   DELETE /api/usuario/cuenta     → eliminar la cuenta y todos sus datos
 //   GET    /api/usuario/recomendaciones → películas recomendadas con su motivo
+//   GET    /api/usuario/gustos     → respuestas del cuestionario "Tus gustos"
+//   PUT    /api/usuario/gustos     { generosSi, generosNo, peliculas, actores } → guardarlas
 // =====================================================================
 
 const express = require('express');
@@ -23,6 +25,7 @@ const { entero } = require('../utils/parametros');
 const usuariosPeliculasModel = require('../models/usuariosPeliculasModel');
 const usuariosVocesModel = require('../models/usuariosVocesModel');
 const recomendacionesModel = require('../models/recomendacionesModel');
+const usuariosGustosModel = require('../models/usuariosGustosModel');
 
 const usuariosModel = require('../models/usuariosModel');
 const { COSTE_BCRYPT } = require('./auth');
@@ -172,6 +175,56 @@ router.get('/recomendaciones', async (req, res, next) => {
   try {
     res.json(await recomendacionesModel.obtener(req.session.usuarioId));
   } catch (error) {
+    next(error);
+  }
+});
+
+// --- Tus gustos -----------------------------------------------------------
+
+// GET /api/usuario/gustos
+router.get('/gustos', async (req, res, next) => {
+  try {
+    res.json(await usuariosGustosModel.obtener(req.session.usuarioId));
+  } catch (error) {
+    next(error);
+  }
+});
+
+/**
+ * Lee una lista de ids del cuerpo: enteros positivos, sin repetir y como
+ * mucho MAXIMO. Devuelve null si no es válida.
+ */
+function listaIds(valor) {
+  if (valor === undefined) return [];
+  if (!Array.isArray(valor) || valor.length > usuariosGustosModel.MAXIMO) return null;
+  const ids = valor.map(entero);
+  if (ids.some((id) => !id)) return null;
+  return [...new Set(ids)];
+}
+
+// PUT /api/usuario/gustos  { generosSi, generosNo, peliculas, actores }
+router.put('/gustos', async (req, res, next) => {
+  try {
+    const gustos = {
+      generosSi: listaIds(req.body.generosSi),
+      generosNo: listaIds(req.body.generosNo),
+      peliculas: listaIds(req.body.peliculas),
+      actores: listaIds(req.body.actores),
+    };
+    if (Object.values(gustos).some((lista) => lista === null)) {
+      return res.status(400).json({ error: `Puedes elegir como mucho ${usuariosGustosModel.MAXIMO} de cada.` });
+    }
+    // Un género no puede gustar y no gustar a la vez
+    if (gustos.generosSi.some((id) => gustos.generosNo.includes(id))) {
+      return res.status(400).json({ error: 'Un género no puede estar en las dos listas.' });
+    }
+    await usuariosGustosModel.guardar(req.session.usuarioId, gustos);
+    res.json({ ok: true });
+  } catch (error) {
+    // Un id que no existe (clave foránea): es un error de los datos enviados
+    if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+      return res.status(400).json({ error: 'Alguno de los elementos elegidos no existe.' });
+    }
     next(error);
   }
 });

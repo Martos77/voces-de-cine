@@ -293,6 +293,3 @@ window.addEventListener('popstate', () => {
 await cargarGeneros().catch(() => {});
 direccionAFormulario();
 cargarPeliculas();
-
-// Desde la lupa de la cabecera (catalogo.html#texto): el cursor, en el buscador
-if (window.location.hash === '#texto') document.getElementById('texto')?.focus();

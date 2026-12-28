@@ -10,6 +10,8 @@
 // =====================================================================
 
 import { pedirApi, enviarApi, escapar, iniciales } from './comun.js';
+// Buscador general de la cabecera (la lupa), en todas las páginas
+import './buscador.js';
 
 // Guardamos la PROMESA de la petición: aunque varias partes de la página
 // llamen a obtenerUsuario(), solo se pregunta una vez a la API.
@@ -34,29 +36,29 @@ export function enlaceEntrar() {
   return `entrar.html?volver=${encodeURIComponent(actual)}`;
 }
 
-// Lupa para buscar películas desde cualquier página. En las pruebas con
-// usuarios, desde una ficha había que volver atrás para encontrar el buscador.
-const BUSCAR = `
-  <a class="cabecera__buscar" href="catalogo.html#texto" title="Buscar películas" aria-label="Buscar películas">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-         stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-  </a>`;
-
 /**
  * Rellena el hueco de la sesión en la cabecera (<div id="sesion">).
  */
 async function pintarSesion() {
-  const hueco = document.getElementById('sesion');
-  if (!hueco) return;
+  const sesion = document.getElementById('sesion');
+  if (!sesion) return;
+  // El contenido va en su propio contenedor, para no borrar la lupa del
+  // buscador, que también está en este hueco (la pone buscador.js)
+  let hueco = sesion.querySelector('.sesion__contenido');
+  if (!hueco) {
+    hueco = document.createElement('span');
+    hueco.className = 'sesion__contenido';
+    sesion.appendChild(hueco);
+  }
 
   const usuario = await obtenerUsuario();
 
   if (!usuario) {
-    hueco.innerHTML = `${BUSCAR}<a class="boton boton--secundario boton--pequeno" href="${enlaceEntrar()}">Entrar</a>`;
+    hueco.innerHTML = `<a class="boton boton--secundario boton--pequeno" href="${enlaceEntrar()}">Entrar</a>`;
     return;
   }
 
-  hueco.innerHTML = `${BUSCAR}
+  hueco.innerHTML = `
     <a class="sesion__usuario" href="perfil.html" title="Mi perfil">
       <span class="sesion__inicial" aria-hidden="true">${escapar(iniciales(usuario.nombre)[0])}</span>
       <span class="sesion__nombre">${escapar(usuario.nombre)}</span>

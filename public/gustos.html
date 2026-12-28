@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- Para que la página se adapte bien al móvil -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cuéntanos qué géneros, películas y actores te gustan y te recomendaremos películas desde el primer día.">
+  <title>Tus gustos · Voces de Cine</title>
+
+  <!-- Tipografía Inter (Google Fonts), la definida en la guía de estilo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+
+<body>
+  <!-- Barra de navegación común a todas las páginas -->
+  <header class="cabecera">
+    <a class="marca" href="index.html">
+      <!-- Icono de onda de voz, dibujado con líneas (SVG) -->
+      <svg class="marca__icono" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" aria-hidden="true">
+        <path d="M3 12v4M7 9v10M11 5v18M15 9v10M19 6v16M23 11v6" />
+      </svg>
+      <span>Voces <span class="marca__acento">de Cine</span></span>
+    </a>
+    <nav aria-label="Principal">
+      <a href="catalogo.html">Películas</a>
+      <a href="voces.html">Voces</a>
+      <a href="conexiones.html">Conexiones</a>
+            <a href="match.html">Match</a>
+    </nav>
+    <!-- Aquí sesion.js pondrá "Entrar" o el nombre del usuario -->
+    <div class="cabecera__sesion" id="sesion"></div>
+  </header>
+
+  <!--
+    Tus gustos: un cuestionario corto al crear la cuenta (también se puede
+    cambiar desde el perfil). Sustituye a la ronda de 20 tarjetas, que en
+    las pruebas con usuarios se hacía larga. Al guardar, sigue una ronda
+    corta de 5 tarjetas para afinar (match.html?ronda=gustos).
+  -->
+  <main class="contenedor gustos">
+    <h1>Tus gustos</h1>
+    <p class="gustos__intro">
+      Cuatro preguntas rápidas para recomendarte películas desde el primer día.
+      Puedes dejar en blanco las que quieras.
+    </p>
+
+    <form id="formulario-gustos" novalidate>
+      <fieldset class="gustos__pregunta">
+        <legend>¿Qué géneros te gustan?</legend>
+        <p class="gustos__ayuda" id="ayuda-si">Elige hasta 3.</p>
+        <div class="chips" id="generos-si" aria-describedby="ayuda-si">
+          <p class="resumen">Cargando…</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="gustos__pregunta">
+        <legend>¿Y cuáles no te gustan?</legend>
+        <p class="gustos__ayuda" id="ayuda-no">Elige hasta 3. No te recomendaremos películas de estos géneros.</p>
+        <div class="chips" id="generos-no" aria-describedby="ayuda-no">
+          <p class="resumen">Cargando…</p>
+        </div>
+      </fieldset>
+
+      <fieldset class="gustos__pregunta">
+        <legend>Tus 3 películas favoritas</legend>
+        <p class="gustos__ayuda" id="ayuda-peliculas">Escribe el título y elígela de la lista.</p>
+        <div class="selector" id="selector-peliculas">
+          <input type="search" class="selector__campo" autocomplete="off"
+                 placeholder="Buscar una película…" aria-describedby="ayuda-peliculas"
+                 aria-label="Buscar una película favorita">
+          <ul class="selector__sugerencias" hidden></ul>
+          <ul class="selector__elegidos" aria-label="Películas elegidas"></ul>
+        </div>
+      </fieldset>
+
+      <fieldset class="gustos__pregunta">
+        <legend>Tus 3 actores o actrices favoritos</legend>
+        <p class="gustos__ayuda" id="ayuda-actores">Los de la versión original. Escribe el nombre y elígelo de la lista.</p>
+        <div class="selector" id="selector-actores">
+          <input type="search" class="selector__campo" autocomplete="off"
+                 placeholder="Buscar un actor o una actriz…" aria-describedby="ayuda-actores"
+                 aria-label="Buscar un actor o actriz favorito">
+          <ul class="selector__sugerencias" hidden></ul>
+          <ul class="selector__elegidos" aria-label="Actores y actrices elegidos"></ul>
+        </div>
+      </fieldset>
+
+      <p class="aviso" id="error-gustos" role="alert" hidden></p>
+
+      <div class="gustos__acciones">
+        <button type="submit" class="boton boton--grande" id="guardar-gustos">Guardar y seguir</button>
+        <a class="boton boton--secundario boton--grande" href="index.html" id="saltar-gustos">Saltar por ahora</a>
+      </div>
+    </form>
+  </main>
+
+  <footer class="pie">
+    <!-- Atribución obligatoria según las condiciones de uso de TMDB -->
+    <p>Este producto utiliza la API de TMDB, pero no está avalado ni certificado por TMDB.</p>
+  </footer>
+
+  <script type="module" src="js/gustos.js"></script>
+  <!-- Sesión del usuario en la cabecera (en todas las páginas) -->
+  <script type="module" src="js/sesion.js"></script>
+</body>
+
+</html>

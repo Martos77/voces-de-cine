@@ -89,7 +89,7 @@ export function poster(ruta, titulo, tamanio = 'w342') {
 export function tarjetaPelicula(pelicula, extra = '') {
   return `
     <li class="tarjeta">
-      <a href="pelicula.html?id=${pelicula.id}">
+      <a href="pelicula.html?id=${pelicula.id}" title="${escapar(pelicula.titulo)}">
         ${poster(pelicula.poster_path, pelicula.titulo)}
         <span class="tarjeta__titulo">${escapar(pelicula.titulo)}</span>
         <span class="tarjeta__dato">${escapar(pelicula.anio ?? '')}</span>

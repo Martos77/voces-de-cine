@@ -103,9 +103,9 @@ function htmlRecomendaciones(peliculas, numVoces) {
 
   // "a, b y c" en lugar de "a y b y c"
   const lista = base.length > 1 ? `${base.slice(0, -1).join(', ')} y ${base.at(-1)}` : base[0];
-  const enlaceGustos = '<a href="match.html?ronda=gustos">Cuéntanos tus gustos</a>';
+  const enlaceGustos = '<a href="gustos.html?desde=perfil">Cuéntanos tus gustos</a>';
   const explicacion = base.length > 0
-    ? `Calculadas a partir de ${lista}: sus voces, sus actores y sus géneros. ¿Quieres afinarlas? ${enlaceGustos}.`
+    ? `Calculadas a partir de tus gustos y de ${lista}: sus géneros, sus actores y sus voces. ¿Quieres cambiarlos? <a href="gustos.html?desde=perfil">Edita tus gustos</a>.`
     : `${enlaceGustos}, marca películas como favoritas o guarda voces favoritas y aquí verás recomendaciones hechas para ti.`;
 
   return `

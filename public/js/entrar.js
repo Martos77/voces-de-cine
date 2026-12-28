@@ -69,7 +69,7 @@ formularios.entrar.addEventListener('submit', (evento) => {
 // Al crear la cuenta, primero la ronda "Tus gustos"
 formularios.registro.addEventListener('submit', (evento) => {
   evento.preventDefault();
-  enviar(formularios.registro, '/api/auth/registro', 'match.html?ronda=gustos');
+  enviar(formularios.registro, '/api/auth/registro', 'gustos.html');
 });
 
 // Enlaces "Crea una" / "Entra" para cambiar de formulario

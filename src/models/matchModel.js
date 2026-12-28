@@ -168,7 +168,7 @@ async function datosCartas(ids) {
 
   const [[peliculas], [voces], [audios]] = await Promise.all([
     db.query(
-      `SELECT p.id, p.titulo, p.anio, p.poster_path, p.director,
+      `SELECT p.id, p.titulo, p.anio, p.poster_path, p.director, p.sinopsis,
               GROUP_CONCAT(g.nombre ORDER BY g.nombre SEPARATOR ', ') AS generos
          FROM peliculas p
          LEFT JOIN peliculas_generos pg ON pg.pelicula_id = p.id
@@ -252,9 +252,13 @@ async function cartas(usuarioId, modo, vistasRonda, elegidas) {
        FROM peliculas p
        LEFT JOIN usuarios_peliculas up ON up.pelicula_id = p.id AND up.usuario_id = ?
       WHERE p.id NOT IN (?) ${condicionModo(modo)}
+        -- Sin películas de los géneros que ha dicho que no le gustan ("Tus gustos")
+        AND NOT EXISTS (SELECT 1 FROM peliculas_generos pg
+                          JOIN usuarios_generos ug ON ug.genero_id = pg.genero_id
+                         WHERE pg.pelicula_id = p.id AND ug.usuario_id = ? AND ug.gusta = 0)
       ORDER BY pasada, p.popularidad DESC
       LIMIT ?`,
-    [usuarioId, excluir, POPULARES]
+    [usuarioId, excluir, usuarioId, POPULARES]
   );
   if (candidatas.length === 0) return [];
 

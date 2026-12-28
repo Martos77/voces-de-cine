@@ -44,6 +44,7 @@ app.use('/api/auth', rutasAuth);
 app.use('/api/usuario', rutasUsuario);
 app.use('/api/conexiones', require('./routes/conexiones'));
 app.use('/api/match', require('./routes/match'));
+app.use('/api/buscar', require('./routes/buscar'));   // lupa de la cabecera
 
 // Cualquier otra dirección de la API que no exista → error 404
 app.use('/api', (req, res) => {

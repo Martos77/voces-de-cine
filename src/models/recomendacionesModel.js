@@ -9,13 +9,24 @@
 //    las de 4-5 estrellas y las de "me gusta" cuentan el doble (peso 2).
 //    Una película con "no me gusta" nunca es de partida.
 // 2. Cada película candidata suma puntos por lo que tiene en común:
-//      - una voz de sus voces favoritas ........... 4 puntos
-//      - una voz de una película de partida ....... 3 × peso
+//      - sus géneros (según cuánto le gustan) ..... hasta 5 por género
+//      - una voz de una película de partida ....... hasta 3 × peso
 //      - un actor original de una película base ... 2 × peso
-//      - sus géneros (según cuánto le gustan) ..... hasta 3 por género
-//    Las voces puntúan más porque son el centro de la aplicación.
-// 3. Se ordenan por puntos (y, si empatan, por popularidad) y cada una
-//    lleva el motivo principal: "Comparte voz con Toy Story".
+//      - una voz de sus voces favoritas ........... 3
+//      - uno de sus actores favoritos ............. 3
+//      - cada género que NO le gusta .............. −5
+//    Los géneros y los actores favoritos salen del cuestionario
+//    "Tus gustos"; los géneros que gustan se suman a los de sus películas.
+//    Tras las pruebas con usuarios, los géneros pesan más que las voces
+//    (una película se elige sobre todo por su género), y una voz cuenta
+//    más cuanto más importantes son los personajes en sus dos películas:
+//    no es lo mismo compartir la voz del protagonista que la de un
+//    secundario. Las voces y los actores tienen un tope por película,
+//    para que una saga con muchas voces en común no lo tape todo.
+// 3. Se ordenan por puntos (y, si empatan, por popularidad). Cada una
+//    lleva el motivo que más ha pesado y, si es por sus géneros, también
+//    lo siguiente que más pesa entre las voces y los actores:
+//    "Por tus géneros: Acción, Aventura · Comparte la voz de Woody (Toy Story)".
 // 4. Sin historial (o si faltan), se completa con las más populares.
 //
 // Nunca se recomienda una película que el usuario ya tenga en sus
@@ -27,8 +38,24 @@ const db = require('../config/db');
 // Cuántas películas se recomiendan como máximo
 const LIMITE = 12;
 
-// Puntos de cada tipo de coincidencia
-const PUNTOS = { vozFavorita: 4, voz: 3, actor: 2, genero: 3 };
+// Puntos de cada tipo de coincidencia y tope por película
+const PUNTOS = { genero: 5, voz: 3, actor: 2, vozFavorita: 3, actorFavorito: 3, generoNo: -5 };
+const TOPES = { voz: 5, actor: 4, vozFavorita: 3, actorFavorito: 3 };
+
+// Lo que suma a la proporción de un género que el usuario ha dicho que
+// le gusta en "Tus gustos" (como si fuera más de la mitad de sus películas)
+const BONUS_GENERO_ELEGIDO = 0.6;
+
+/**
+ * Importancia de un personaje según su posición en el reparto (orden,
+ * empezando en 0): protagonistas 1, secundarios 0,6 y el resto 0,25.
+ */
+function importancia(orden) {
+  if (orden === null || orden === undefined) return 0.25;
+  if (orden <= 2) return 1;
+  if (orden <= 6) return 0.6;
+  return 0.25;
+}
 
 // Subconsulta con las películas de partida y su peso.
 // Se reutiliza en varias consultas (siempre con el id del usuario como "?").
@@ -71,7 +98,8 @@ async function porVocesFavoritas(usuarioId) {
 async function porVocesCompartidas(usuarioId) {
   const [filas] = await db.query(
     `SELECT DISTINCT pe2.pelicula_id AS id, ad.nombre AS voz,
-            origen.titulo AS origen, base.peso
+            origen.titulo AS origen, base.peso,
+            pe1.nombre AS personaje, pe1.orden AS orden_origen, pe2.orden AS orden_destino
        FROM (${BASE}) base
        JOIN peliculas origen   ON origen.id = base.pelicula_id
        JOIN personajes pe1     ON pe1.pelicula_id = base.pelicula_id
@@ -116,20 +144,65 @@ async function porGeneros(usuarioId) {
     `SELECT pg.pelicula_id AS id,
             SUM(perfil.proporcion) AS proporcion,
             GROUP_CONCAT(g.nombre ORDER BY perfil.proporcion DESC SEPARATOR ', ') AS generos
-       FROM (SELECT pg.genero_id,
-                    SUM(base.peso) / (SELECT SUM(peso) FROM (${BASE}) total) AS proporcion
-               FROM (${BASE}) base
-               JOIN peliculas_generos pg ON pg.pelicula_id = base.pelicula_id
-              GROUP BY pg.genero_id) perfil
+       FROM (SELECT genero_id, SUM(proporcion) AS proporcion
+               FROM (
+                 -- Lo que pesa cada género en sus películas de partida
+                 SELECT pg.genero_id,
+                        SUM(base.peso) / (SELECT SUM(peso) FROM (${BASE}) total) AS proporcion
+                   FROM (${BASE}) base
+                   JOIN peliculas_generos pg ON pg.pelicula_id = base.pelicula_id
+                  GROUP BY pg.genero_id
+                 UNION ALL
+                 -- Más los géneros que ha dicho que le gustan
+                 SELECT genero_id, ${BONUS_GENERO_ELEGIDO}
+                   FROM usuarios_generos WHERE usuario_id = ? AND gusta = 1
+               ) partes
+              -- Sin los géneros que ha dicho que no le gustan
+              WHERE genero_id NOT IN (SELECT genero_id FROM usuarios_generos
+                                       WHERE usuario_id = ? AND gusta = 0)
+              GROUP BY genero_id) perfil
        JOIN peliculas_generos pg ON pg.genero_id = perfil.genero_id
        JOIN generos g            ON g.id = perfil.genero_id
       WHERE ${NO_SUYA.replace('%s', 'pg.pelicula_id')}
       GROUP BY pg.pelicula_id
       ORDER BY proporcion DESC
       LIMIT 200`,
-    [usuarioId, usuarioId, usuarioId]
+    [usuarioId, usuarioId, usuarioId, usuarioId, usuarioId]
   );
   return filas;
+}
+
+/**
+ * Películas con alguno de sus actores o actrices favoritos ("Tus gustos")
+ * en un papel principal (los 5 primeros del reparto).
+ */
+async function porActoresFavoritos(usuarioId) {
+  const [filas] = await db.query(
+    `SELECT DISTINCT pe.pelicula_id AS id, ao.nombre AS actor
+       FROM usuarios_actores ua
+       JOIN personajes pe         ON pe.actor_original_id = ua.actor_original_id AND pe.orden < 5
+       JOIN actores_originales ao ON ao.id = ua.actor_original_id
+      WHERE ua.usuario_id = ?
+        AND ${NO_SUYA.replace('%s', 'pe.pelicula_id')}`,
+    [usuarioId, usuarioId]
+  );
+  return filas;
+}
+
+/**
+ * Cuántos géneros que NO le gustan tiene cada película.
+ * @returns {Map<number, number>} id de película → número de géneros
+ */
+async function generosQueNoGustan(usuarioId) {
+  const [filas] = await db.query(
+    `SELECT pg.pelicula_id AS id, COUNT(*) AS num
+       FROM usuarios_generos ug
+       JOIN peliculas_generos pg ON pg.genero_id = ug.genero_id
+      WHERE ug.usuario_id = ? AND ug.gusta = 0
+      GROUP BY pg.pelicula_id`,
+    [usuarioId]
+  );
+  return new Map(filas.map((f) => [f.id, Number(f.num)]));
 }
 
 /**
@@ -142,12 +215,15 @@ async function populares(usuarioId, cuantas, excluir = []) {
     `SELECT p.id
        FROM peliculas p
       WHERE ${NO_SUYA.replace('%s', 'p.id')}
+        AND NOT EXISTS (SELECT 1 FROM peliculas_generos pg
+                          JOIN usuarios_generos ug ON ug.genero_id = pg.genero_id
+                         WHERE pg.pelicula_id = p.id AND ug.usuario_id = ? AND ug.gusta = 0)
         ${excluir.length > 0 ? 'AND p.id NOT IN (?)' : ''}
       ORDER BY EXISTS (SELECT 1 FROM personajes pe JOIN doblajes d ON d.personaje_id = pe.id
                         WHERE pe.pelicula_id = p.id) DESC,
                p.popularidad DESC
       LIMIT ?`,
-    excluir.length > 0 ? [usuarioId, excluir, cuantas] : [usuarioId, cuantas]
+    excluir.length > 0 ? [usuarioId, usuarioId, excluir, cuantas] : [usuarioId, usuarioId, cuantas]
   );
   return filas.map((f) => f.id);
 }
@@ -176,38 +252,95 @@ async function datosPeliculas(ids) {
  *   Cada película lleva "motivo": por qué se recomienda.
  */
 async function obtener(usuarioId) {
-  const [vocesFavoritas, voces, actores, generos] = await Promise.all([
+  const [vocesFavoritas, voces, actores, generos, actoresFavoritos, generosNo] = await Promise.all([
     porVocesFavoritas(usuarioId),
     porVocesCompartidas(usuarioId),
     porActores(usuarioId),
     porGeneros(usuarioId),
+    porActoresFavoritos(usuarioId),
+    generosQueNoGustan(usuarioId),
   ]);
 
-  // candidatas: id de película → { puntos, motivos }
-  // Cada motivo lleva su "fuerza" para elegir después el más importante.
+  // candidatas: id de película → puntos de cada tipo y su mejor motivo
   const candidatas = new Map();
-  function sumar(id, puntos, fuerza, texto) {
-    if (!candidatas.has(id)) candidatas.set(id, { puntos: 0, motivos: [] });
-    const c = candidatas.get(id);
-    c.puntos += puntos;
-    c.motivos.push({ fuerza, texto });
+  function candidata(id) {
+    if (!candidatas.has(id)) {
+      candidatas.set(id, {
+        genero: 0, voz: 0, actor: 0, vozFavorita: 0, actorFavorito: 0,
+        motivos: {}, vozImportante: false, porVoz: new Map(),
+      });
+    }
+    return candidatas.get(id);
+  }
+  // Guarda el texto del motivo de un tipo si es el que más puntos da
+  function motivo(c, tipo, puntos, texto) {
+    if (!c.motivos[tipo] || puntos > c.motivos[tipo].puntos) c.motivos[tipo] = { puntos, texto };
   }
 
-  for (const f of vocesFavoritas) {
-    sumar(f.id, PUNTOS.vozFavorita, 4, `Con ${f.voz}, una de tus voces favoritas`);
+  for (const f of generos) {
+    const c = candidata(f.id);
+    c.genero = PUNTOS.genero * f.proporcion;
+    // Solo los dos géneros que más le gustan, para que el texto sea corto
+    const nombres = f.generos.split(', ').slice(0, 2).join(', ');
+    motivo(c, 'genero', c.genero, `Por tus géneros: ${nombres}`);
   }
   for (const f of voces) {
-    sumar(f.id, PUNTOS.voz * f.peso, 3, `Comparte la voz de ${f.voz} con ${f.origen}`);
+    const c = candidata(f.id);
+    const imp = importancia(f.orden_origen) * importancia(f.orden_destino);
+    const puntos = PUNTOS.voz * f.peso * imp;
+    // Cada voz cuenta una vez por película (la combinación que más puntúa)
+    c.porVoz.set(f.voz, Math.max(c.porVoz.get(f.voz) || 0, puntos));
+    if (imp >= 0.6) c.vozImportante = true;
+    motivo(c, 'voz', puntos, `Comparte la voz de ${f.personaje} (${f.origen})`);
   }
   for (const f of actores) {
-    sumar(f.id, PUNTOS.actor * f.peso, 2, `Con ${f.actor}, como en ${f.origen}`);
+    const c = candidata(f.id);
+    c.actor = Math.min(TOPES.actor, c.actor + PUNTOS.actor * f.peso);
+    motivo(c, 'actor', PUNTOS.actor * f.peso, `Con ${f.actor}, como en ${f.origen}`);
   }
-  for (const f of generos) {
-    sumar(f.id, PUNTOS.genero * f.proporcion, 1, `Por tus géneros: ${f.generos}`);
+  for (const f of vocesFavoritas) {
+    const c = candidata(f.id);
+    c.vozFavorita = TOPES.vozFavorita;
+    motivo(c, 'vozFavorita', PUNTOS.vozFavorita, `Con ${f.voz}, una de tus voces favoritas`);
+  }
+
+  for (const f of actoresFavoritos) {
+    const c = candidata(f.id);
+    c.actorFavorito = TOPES.actorFavorito;
+    motivo(c, 'actorFavorito', PUNTOS.actorFavorito, `Con ${f.actor}, de tus actores favoritos`);
+  }
+
+  // Total de cada candidata (las voces, con su tope) y el motivo que se muestra
+  for (const [id, c] of candidatas) {
+    c.voz = Math.min(TOPES.voz, [...c.porVoz.values()].reduce((suma, p) => suma + p, 0));
+    // Cada género que no le gusta resta
+    const penalizacion = PUNTOS.generoNo * (generosNo.get(id) || 0);
+    c.puntos = c.genero + c.voz + c.actor + c.vozFavorita + c.actorFavorito + penalizacion;
+
+    const principal = ['genero', 'voz', 'actor', 'vozFavorita', 'actorFavorito']
+      .filter((tipo) => c.motivos[tipo])
+      .reduce((mejor, tipo) => (c[tipo] > c[mejor] ? tipo : mejor));
+    let texto = c.motivos[principal].texto;
+    // Si gana el género, se añade lo que más pesa después entre las voces
+    // y los actores (la voz, solo si es de un personaje importante): es lo
+    // que diferencia a Voces de Cine de una recomendación por géneros
+    if (principal === 'genero') {
+      // Primero lo que ha elegido él (actores y voces favoritos); si no,
+      // lo que más pesa entre las voces y los actores
+      const extra = ['actorFavorito', 'vozFavorita'].find((tipo) => c.motivos[tipo])
+        || ['voz', 'actor']
+          .filter((tipo) => c.motivos[tipo] && (tipo !== 'voz' || c.vozImportante))
+          .sort((a, b) => c[b] - c[a])[0];
+      if (extra) texto += ` · ${c.motivos[extra].texto}`;
+    }
+    c.texto = texto;
   }
 
   const personalizadas = candidatas.size > 0;
-  const ordenadas = [...candidatas.entries()].map(([id, c]) => ({ id, ...c }));
+  // Las que restan (por sus géneros) no se recomiendan
+  const ordenadas = [...candidatas.entries()]
+    .filter(([, c]) => c.puntos > 0)
+    .map(([id, c]) => ({ id, puntos: c.puntos, texto: c.texto }));
 
   // Para desempatar por popularidad necesitamos los datos de las películas
   const datos = await datosPeliculas(ordenadas.map((c) => c.id));
@@ -216,11 +349,7 @@ async function obtener(usuarioId) {
   ordenadas.sort((a, b) => b.puntos - a.puntos || popularidad.get(b.id) - popularidad.get(a.id));
   const elegidas = ordenadas.slice(0, LIMITE);
 
-  // El motivo que se muestra es el más fuerte (voz favorita > voz > actor > género)
-  const motivoDe = new Map(elegidas.map((c) => [
-    c.id,
-    c.motivos.reduce((mejor, m) => (m.fuerza > mejor.fuerza ? m : mejor)).texto,
-  ]));
+  const motivoDe = new Map(elegidas.map((c) => [c.id, c.texto]));
 
   // Si faltan, se completa con populares
   const ids = elegidas.map((c) => c.id);

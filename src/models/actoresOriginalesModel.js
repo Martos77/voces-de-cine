@@ -48,4 +48,23 @@ async function obtenerPorId(id) {
   return { ...actor, voces, peliculas };
 }
 
-module.exports = { obtenerPorId };
+/**
+ * Busca actores y actrices originales por su nombre, de los que tienen
+ * más películas en el catálogo a los que menos (para "Tus gustos").
+ * @param {string} texto - 2 letras o más
+ */
+async function buscar(texto) {
+  const [actores] = await db.query(
+    `SELECT ao.id, ao.nombre, ao.foto_path, COUNT(DISTINCT pe.pelicula_id) AS num_peliculas
+       FROM actores_originales ao
+       JOIN personajes pe ON pe.actor_original_id = ao.id
+      WHERE ao.nombre LIKE ?
+      GROUP BY ao.id, ao.nombre, ao.foto_path
+      ORDER BY num_peliculas DESC, ao.nombre
+      LIMIT 8`,
+    [`%${texto}%`]
+  );
+  return actores;
+}
+
+module.exports = { obtenerPorId, buscar };

@@ -3,9 +3,11 @@
 // =====================================================================
 // Dos tipos de ronda, con las mismas cartas pero distintos botones:
 //
-//   match.html?ronda=gustos → "Tus gustos" (la primera, al crear la
-//     cuenta): 👎 No me gusta · No la he visto · 👍 Me gusta.
-//     Termina con 20 respuestas con opinión (👍 o 👎).
+//   match.html?ronda=gustos → "Afina tus gustos": la ronda corta que
+//     sigue al cuestionario "Tus gustos" (gustos.html), al crear la
+//     cuenta: 👎 No me gusta · No la he visto · 👍 Me gusta.
+//     Termina con 5 respuestas con opinión (👍 o 👎). Antes eran 20, y en
+//     las pruebas con usuarios se hacía largo.
 //
 //   match.html → rondas de Match ("todas" o "sin-ver"):
 //     ✕ Paso · ✓ La he visto · ♥ Me apetece.
@@ -24,7 +26,13 @@ import {
 import { obtenerUsuario, enlaceEntrar } from './sesion.js';
 
 // Respuestas que hacen falta para terminar una ronda
-const OBJETIVO = 20;
+const OBJETIVO_MATCH = 20;
+const OBJETIVO_GUSTOS = 5;
+
+/** Respuestas que hacen falta para terminar la ronda actual. */
+function objetivo() {
+  return ronda.tipo === 'gustos' ? OBJETIVO_GUSTOS : OBJETIVO_MATCH;
+}
 
 // A partir de cuántos "me apetece" se puede pedir el match antes de tiempo
 const MINIMO_PARA_MATCH = 5;
@@ -36,8 +44,8 @@ const UMBRAL_ARRASTRE = 100;
 // icono, lo que se guarda en el perfil y si cuenta para el objetivo.
 const RONDAS = {
   gustos: {
-    titulo: 'Tus gustos',
-    progreso: (n) => `${n} de ${OBJETIVO} valoradas`,
+    titulo: 'Afina tus gustos',
+    progreso: (n) => `${n} de ${OBJETIVO_GUSTOS} valoradas`,
     acciones: {
       izquierda: { texto: 'No me gusta', icono: '👎', cambios: { gusto: false }, cuenta: true },
       arriba: { texto: 'No la he visto', icono: '?', cambios: null, cuenta: false },
@@ -46,7 +54,7 @@ const RONDAS = {
   },
   match: {
     titulo: 'Match',
-    progreso: (n) => `${n} de ${OBJETIVO} que te apetecen`,
+    progreso: (n) => `${n} de ${OBJETIVO_MATCH} que te apetecen`,
     acciones: {
       izquierda: { texto: 'Paso', icono: '✕', cambios: { interes: false }, cuenta: false, pasa: true },
       // pasa: true → tampoco sale como resultado (en las pruebas con usuarios,
@@ -169,6 +177,7 @@ function htmlCarta(c) {
         ${generos}
         <h2 class="carta__titulo" id="carta-${c.id}">${escapar(c.titulo)}</h2>
         <p class="carta__datos">${datos}</p>
+        ${c.sinopsis ? `<p class="carta__sinopsis">${escapar(c.sinopsis)}</p>` : ''}
         ${voces}
         ${audio}
       </div>
@@ -228,7 +237,7 @@ function dibujarBotones() {
 }
 
 function actualizarProgreso() {
-  document.getElementById('barra').style.width = `${(ronda.cuenta / OBJETIVO) * 100}%`;
+  document.getElementById('barra').style.width = `${(ronda.cuenta / objetivo()) * 100}%`;
   document.getElementById('progreso-texto').textContent = config().progreso(ronda.cuenta);
   document.getElementById('deshacer').disabled = ronda.historial.length === 0;
   // "Ver mi match ya": solo en Match y a partir de 5 "me apetece"
@@ -240,7 +249,7 @@ function actualizarProgreso() {
   document.getElementById('pista').textContent = ronda.tipo !== 'match' ? ''
     : faltan > 0
       ? `Elige ${faltan === 1 ? '1 película más' : `${faltan} películas más`} que te apetezca${faltan === 1 ? '' : 'n'} y podrás ver tu match.`
-      : `Ya puedes ver tu match, o seguir eligiendo hasta ${OBJETIVO} para afinarlo.`;
+      : `Ya puedes ver tu match, o seguir eligiendo hasta ${OBJETIVO_MATCH} para afinarlo.`;
 }
 
 // --- Responder una carta -------------------------------------------------
@@ -275,7 +284,7 @@ async function responder(direccion) {
     actualizarProgreso();
 
     // 4. ¿Ronda terminada? Si no, la siguiente carta
-    if (ronda.cuenta >= OBJETIVO) {
+    if (ronda.cuenta >= objetivo()) {
       terminar();
     } else {
       await siguienteCarta();
@@ -424,7 +433,7 @@ async function terminar() {
       <div class="match-listo">
         <p class="match-listo__icono" aria-hidden="true">🎬</p>
         <h1>¡Listo! Ya sabemos lo que te gusta</h1>
-        <p class="match-portada__texto">Con tus respuestas ya podemos recomendarte películas por sus voces, sus actores y sus géneros.</p>
+        <p class="match-portada__texto">Con tus respuestas ya podemos recomendarte películas por sus géneros, sus actores y sus voces.</p>
         <div class="match-final__acciones">
           <a class="boton boton--grande" href="index.html">Ver mis recomendaciones</a>
           <a class="boton boton--secundario boton--grande" href="match.html">Hacer un Match</a>

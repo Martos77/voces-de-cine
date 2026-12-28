@@ -36,6 +36,20 @@ router.get('/actores-doblaje', async (req, res, next) => {
   }
 });
 
+/**
+ * GET /api/actores-originales?texto=...
+ * Busca actores y actrices originales por su nombre (para "Tus gustos").
+ */
+router.get('/actores-originales', async (req, res, next) => {
+  try {
+    const buscado = texto(req.query.texto);
+    if (!buscado || buscado.length < 2) return res.json([]);
+    res.json(await actoresOriginalesModel.buscar(buscado.slice(0, 100)));
+  } catch (error) {
+    next(error);
+  }
+});
+
 // Ficha de un actor o actriz de doblaje
 router.get('/actores-doblaje/:id', async (req, res, next) => {
   try {

@@ -16,7 +16,7 @@
 // =====================================================================
 
 import {
-  pedirApi, enviarApi, escapar, poster, tarjetaPelicula, parametroUrl, mostrarError,
+  pedirApi, enviarApi, escapar, poster, parametroUrl, mostrarError,
   iniciales, botonOnda, activarAudios,
 } from './comun.js';
 import { obtenerUsuario, enlaceEntrar } from './sesion.js';
@@ -226,23 +226,35 @@ function htmlEscuchar(trabajos, nombre) {
 }
 
 /**
- * Todos sus personajes, en una rejilla (antes era un carrusel al final
- * de la ficha). Solo se muestra si tiene más películas de las que ya
- * aparecen en "Personajes destacados".
+ * Todos sus personajes, en una lista compacta con desplazamiento (sin
+ * pósters: para eso ya están los destacados). Va justo después de los
+ * destacados: en las pruebas con usuarios, cuando estaba al final y en
+ * un carrusel, parecía que no había más personajes.
+ * Solo se muestra si tiene más películas de las que ya aparecen en
+ * "Personajes destacados".
  */
 function htmlFilmografia(trabajos, numDestacados) {
   if (trabajos.length <= numDestacados) return '';
 
-  // tarjetaPelicula usa el campo "id"; aquí la película viene como "pelicula_id"
-  const tarjetas = trabajos
-    .map((t) => tarjetaPelicula({ ...t, id: t.pelicula_id },
-      `<span class="tarjeta__personaje">${escapar(t.personaje)}</span>`))
-    .join('');
+  // De la película más reciente a la más antigua
+  const ordenados = [...trabajos].sort((a, b) => (b.anio || 0) - (a.anio || 0));
+
+  const filas = ordenados.map((t) => {
+    // Fuera de la animación, también a quién dobla
+    const original = !t.es_animacion && t.actor_original ? ` · voz de ${escapar(t.actor_original)}` : '';
+    return `
+      <li>
+        <a class="lista-personajes__fila" href="pelicula.html?id=${t.pelicula_id}">
+          <span class="lista-personajes__personaje">${escapar(t.personaje)}</span>
+          <span class="lista-personajes__pelicula">${escapar(t.titulo)}${t.anio ? ` (${t.anio})` : ''}${original}</span>
+        </a>
+      </li>`;
+  }).join('');
 
   return `
     <section class="bloque" id="todos-personajes">
       <h2>Todos sus personajes (${trabajos.length})</h2>
-      <ul class="rejilla rejilla--catalogo">${tarjetas}</ul>
+      <ul class="lista-personajes" tabindex="0" aria-label="Todos sus personajes">${filas}</ul>
     </section>`;
 }
 

@@ -54,6 +54,10 @@
         <!-- Resultados del buscador (conexiones.js los rellena) -->
         <ul class="conexiones-resultados" id="resultados" hidden></ul>
 
+        <!-- Qué se está viendo. Sin búsqueda, se avisa de que es un ejemplo:
+             en las pruebas con usuarios parecía que la búsqueda no funcionaba -->
+        <p class="conexiones-centro" id="centro-actual" aria-live="polite"></p>
+
         <!-- Leyenda: qué significa cada color -->
         <ul class="leyenda" aria-label="Leyenda">
             <li><span class="leyenda__punto leyenda__punto--voz"></span>Voz en castellano</li>
